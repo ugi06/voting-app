@@ -43,7 +43,7 @@ def main():
 
     if st.session_state.user_id is None:
         st.sidebar.info("Hoş geldiniz! Lütfen isminizi girin.")
-        name_input = st.sidebar.text_input("İsminiz:", placeholder="Örn: me, rose...")
+        name_input = st.sidebar.text_input("İsminiz:")
         
         if st.sidebar.button("Giriş Yap 🚀"):
             if name_input:
