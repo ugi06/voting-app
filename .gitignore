@@ -5,6 +5,5 @@ __pycache__/
 .env
 venv/
 choices.json
-images/
 users.json
 metadata/
