@@ -69,3 +69,19 @@ class DataManager:
             df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
             
         return df
+    
+    def get_users(self):
+      
+        try:
+            users_df = self.conn.read(worksheet="Users")
+            return dict(zip(users_df['nickname'], users_df['user_id']))
+        except:
+            return {}
+
+    def save_users(self, users_dict):
+        if self.conn:
+            try:
+                users_df = pd.DataFrame(list(users_dict.items()), columns=['nickname', 'user_id'])
+                self.conn.update(worksheet="Users", data=users_df)
+            except Exception as e:
+                print(f"Kullanıcı kaydedilemedi: {e}")

@@ -1,20 +1,16 @@
 import os
 
-# Projenin kök dizini
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Mevcut Dosya Yolları (Eski verilerini korumak için kök dizine bakıyoruz)
 IMAGES_DIR = os.path.join(BASE_DIR, "images")
 METADATA_DIR = os.path.join(BASE_DIR, "metadata")
 CHOICES_FILE = os.path.join(BASE_DIR, "choices.json")
 USERS_FILE = os.path.join(BASE_DIR, "users.json")
 
-# Klasörleri Otomatik Oluştur (Eğer silinmişse)
 for path in [IMAGES_DIR, METADATA_DIR]:
     if not os.path.exists(path):
         os.makedirs(path)
 
-# Motor Parametreleri (Default)
 ENGINE_DEFAULTS = {
     "step": 0.35,
     "angle_amp": 0.5235, # pi/6
