@@ -1,24 +1,32 @@
 import os
 import sys
 import streamlit as st
-import random
-import json
-from PIL import Image
-from datetime import datetime
-from collections import Counter
-from config.settings import IMAGES_DIR
-from data.database_manager import DataManager
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-root_dir = os.path.dirname(current_dir)
+
+current_dir = os.path.dirname(os.path.abspath(__file__)) # ui klasörü
+root_dir = os.path.dirname(current_dir) # Proje ana dizini
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
+
+from PIL import Image
+from datetime import datetime
+from collections import Counter
+import random
+
+try:
+    from config.settings import IMAGES_DIR
+    from data.database_manager import DataManager
+except ImportError as e:
+    st.error(f"Modül yükleme hatası: {e}. Lütfen klasör yapısını ve __init__.py dosyalarını kontrol edin.")
+    st.stop()
+
 db = DataManager()
 
-st.set_page_config(page_title="Kürasyon Paneli", layout="centered")
+st.set_page_config(page_title="Kürasyon Paneli", layout="centered", page_icon="🎨")
 
 def get_asset_name(file_name, all_imgs):
+    """Görsel ismini listedeki sırasına göre formatlar."""
     try:
         idx = all_imgs.index(file_name) + 1
         return f"Eser #{idx:03d}"
@@ -34,13 +42,12 @@ def main():
     st.sidebar.title("👤 Katılımcı Paneli")
 
     if st.session_state.user_id is None:
-        st.sidebar.info("Hoş geldiniz! Seçimlere başlamak için isminizi girin.")
-        name_input = st.sidebar.text_input("İsminiz:")
+        st.sidebar.info("Hoş geldiniz! Lütfen isminizi girin.")
+        name_input = st.sidebar.text_input("İsminiz:", placeholder="Örn: me, rose...")
         
         if st.sidebar.button("Giriş Yap 🚀"):
             if name_input:
                 name_clean = name_input.strip()
-                
                 users = db.get_users()
                 
                 if name_clean in users:
@@ -48,7 +55,6 @@ def main():
                 else:
                     new_id = max(users.values(), default=0) + 1
                     users[name_clean] = new_id
-                    
                     db.save_users(users)
                     st.session_state.user_id = new_id
                 
@@ -56,13 +62,10 @@ def main():
                 st.rerun()
         st.stop()
     else:
-        st.sidebar.success(f"Katılımcı: {st.session_state.nickname}")
-        st.sidebar.caption(f"Sayısal ID: {st.session_state.user_id}")
-        
-        if st.sidebar.button("Çıkış Yap / İsmi Değiştir"):
+        st.sidebar.success(f"Katılımcı: {st.session_state.nickname} (ID: {st.session_state.user_id})")
+        if st.sidebar.button("Çıkış Yap"):
             st.session_state.user_id = None
             st.session_state.nickname = None
-            st.session_state.pair = None
             st.rerun()
 
     tab_vote, tab_stats = st.tabs(["🎮 Seçim Yap", "📊 Değerlendirmelerim"])
@@ -74,79 +77,58 @@ def main():
         render_stats_section()
 
 def render_voting_section():
-    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.endswith(".png")])
+    if not os.path.exists(IMAGES_DIR):
+        st.error(f"Görsel klasörü bulunamadı: {IMAGES_DIR}")
+        return
+
+    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
     
     if len(all_imgs) < 2:
-        st.info("Değerlendirilecek görsel bulunamadı.")
+        st.warning("Oylama için en az 2 görsel gerekli.")
         return
 
     if 'pair' not in st.session_state or st.session_state.pair is None:
         st.session_state.pair = random.sample(all_imgs, 2)
 
     img_a, img_b = st.session_state.pair
-    name_a = get_asset_name(img_a, all_imgs)
-    name_b = get_asset_name(img_b, all_imgs)
-
-    st.title("🎨 Koleksiyon Seçimi")
-    st.write("Vizyonunuza en yakın olan tasarımı seçin.")
     
-    st.subheader(f"Seçenek A ({name_a})")
-    st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True)
-    
-    st.markdown("---") 
-    
-    st.subheader(f"Seçenek B ({name_b})")
-    st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True)
-
     col1, col2 = st.columns(2)
     with col1:
-        if st.button(f"⬆️ {name_a} Daha İyi", use_container_width=True):
-            save_choice(img_a, img_b, "A")
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption=get_asset_name(img_a, all_imgs))
+        if st.button(f"⬆️ A Daha İyi", key="btn_a", use_container_width=True):
+            save_and_next(img_a, img_b, "A")
+            
     with col2:
-        if st.button(f"⬇️ {name_b} Daha İyi", use_container_width=True):
-            save_choice(img_a, img_b, "B")
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption=get_asset_name(img_b, all_imgs))
+        if st.button(f"⬇️ B Daha İyi", key="btn_b", use_container_width=True):
+            save_and_next(img_a, img_b, "B")
 
-def render_stats_section():
-    st.title("📊 Seçimlerin")
-    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.endswith(".png")])
-    choices = db.get_choices()
-    
-    my_choices = [c for c in choices if int(c.get("user_id")) == int(st.session_state.user_id)]
-
-    if not my_choices:
-        st.info("Henüz bir seçim yapmadınız.")
-        return
-
-    won_images = []
-    for c in my_choices:
-        if c["result"] == "A": won_images.append(c["img_a"])
-        elif c["result"] == "B": won_images.append(c["img_b"])
-    
-    if won_images:
-        most_common_img, count = Counter(won_images).most_common(1)[0]
-        m_name = get_asset_name(most_common_img, all_imgs)
-        st.subheader(f"🌟 Favori Tasarımınız: {m_name}")
-        st.image(Image.open(os.path.join(IMAGES_DIR, most_common_img)), width=300)
-    
-    st.markdown("---")
-    st.subheader("📜 Son 10 Değerlendirmeniz")
-    for c in reversed(my_choices[-10:]):
-        res_text = {
-            "A": f"A seçildi ({get_asset_name(c['img_a'], all_imgs)})",
-            "B": f"B seçildi ({get_asset_name(c['img_b'], all_imgs)})"
-        }.get(c["result"], c["result"])
-        
-        st.write(f"🕒 **{c['timestamp'][:16].replace('T', ' ')}** -> {res_text}")
-
-def save_choice(img_a, img_b, result):
+def save_and_next(img_a, img_b, result):
     db.save_choice(
-        user_id=int(st.session_state.user_id),
+        user_id=st.session_state.user_id,
         img_a=img_a,
         img_b=img_b,
         result=result
     )
     st.session_state.pair = None
     st.rerun()
+
+def render_stats_section():
+    st.title("📊 Geçmiş Seçimlerin")
+    choices = db.get_choices()
+    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
+    
+    my_choices = [c for c in choices if str(c.get("user_id")) == str(st.session_state.user_id)]
+
+    if not my_choices:
+        st.info("Henüz seçim yapmadınız.")
+        return
+
+    st.metric("Toplam Oy", len(my_choices))
+    
+    with st.expander("Son Seçimlerini Gör"):
+        for c in reversed(my_choices[-10:]):
+            st.write(f"🕒 {c['timestamp'][:16]} | Sonuç: **{c['result']}**")
 
 if __name__ == "__main__":
     main()
