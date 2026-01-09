@@ -77,29 +77,34 @@ def main():
         render_stats_section()
 
 def render_voting_section():
-    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
+    # Klasördeki resimleri listele
+    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
     
     if len(all_imgs) < 2:
         st.warning("Oylama için en az 2 görsel gerekli.")
         return
 
+    # Eğer hafızada seçili bir çift yoksa rastgele seç
     if 'pair' not in st.session_state or st.session_state.pair is None:
         st.session_state.pair = random.sample(all_imgs, 2)
 
     img_a, img_b = st.session_state.pair
     
     col1, col2 = st.columns(2)
+    
     with col1:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption=f"A: {img_a}")
+        # BURASI DEĞİŞTİ: caption=img_a yerine sabit yazı veya boşluk
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption="Seçenek A", use_container_width=True)
         if st.button("⬆️ A Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "A")
             
     with col2:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption=f"B: {img_b}")
+        # BURASI DEĞİŞTİ: caption=img_b yerine sabit yazı veya boşluk
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption="Seçenek B", use_container_width=True)
         if st.button("⬇️ B Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "B")
 
-    # --- GERİ GELEN BUTONLAR ---
+    # --- Ortak Butonlar ---
     st.write("---")
     c1, c2 = st.columns(2)
     with c1:
