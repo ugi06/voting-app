@@ -106,10 +106,8 @@ def render_about_section():
         """)
         if st.session_state.user_id is None:
             st.info("💡 Başlamak için sol menüdeki **Katılımcı Paneli** üzerinden giriş yapabilirsiniz.")
-    
-    with col2:
-        # Placeholder estetik bir görsel
-        st.image("https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=800", caption="Estetik Algı ve Seçim")
+        st.divider()
+        st.caption("© 2026 Tüm Hakları Saklıdır.")
 
 def render_voting_section():
     all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
