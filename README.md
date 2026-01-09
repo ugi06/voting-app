@@ -21,7 +21,7 @@ Bu uygulama, görsel bir koleksiyonun (illüstrasyon vb.) topluluk tarafından i
 │   └── streamlit_app.py    # Uygulamanın arayüzü ve ana mantığı
 ├── requirements.txt        # Gerekli Python kütüphaneleri
 └── cleanup_sheets.py       # (Opsiyonel) Veri temizleme ve yedekleme scripti
-
+```
 
 ## ⚖️ Lisans ve Telif Hakkı
 
