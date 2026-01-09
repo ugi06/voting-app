@@ -77,10 +77,6 @@ def main():
         render_stats_section()
 
 def render_voting_section():
-    if not os.path.exists(IMAGES_DIR):
-        st.error(f"Görsel klasörü bulunamadı: {IMAGES_DIR}")
-        return
-
     all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
     
     if len(all_imgs) < 2:
@@ -94,14 +90,24 @@ def render_voting_section():
     
     col1, col2 = st.columns(2)
     with col1:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption=get_asset_name(img_a, all_imgs))
-        if st.button(f"⬆️ A Daha İyi", key="btn_a", use_container_width=True):
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption=f"A: {img_a}")
+        if st.button("⬆️ A Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "A")
             
     with col2:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption=get_asset_name(img_b, all_imgs))
-        if st.button(f"⬇️ B Daha İyi", key="btn_b", use_container_width=True):
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption=f"B: {img_b}")
+        if st.button("⬇️ B Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "B")
+
+    # --- GERİ GELEN BUTONLAR ---
+    st.write("---")
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("🌟 İkisi de İyi", use_container_width=True):
+            save_and_next(img_a, img_b, "Both Good")
+    with c2:
+        if st.button("❌ İkisi de Kötü", use_container_width=True):
+            save_and_next(img_a, img_b, "Both Bad")
 
 def save_and_next(img_a, img_b, result):
     db.save_choice(
