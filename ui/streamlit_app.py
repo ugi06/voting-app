@@ -1,32 +1,30 @@
 import os
 import sys
 import streamlit as st
-
-
-current_dir = os.path.dirname(os.path.abspath(__file__)) # ui klasörü
-root_dir = os.path.dirname(current_dir) # Proje ana dizini
-if root_dir not in sys.path:
-    sys.path.insert(0, root_dir)
-
-
+import random
 from PIL import Image
 from datetime import datetime
 from collections import Counter
-import random
+
+# --- DIZIN AYARLARI ---
+current_dir = os.path.dirname(os.path.abspath(__file__)) 
+root_dir = os.path.dirname(current_dir) 
+if root_dir not in sys.path:
+    sys.path.insert(0, root_dir)
 
 try:
     from config.settings import IMAGES_DIR
     from data.database_manager import DataManager
 except ImportError as e:
-    st.error(f"Modül yükleme hatası: {e}. Lütfen klasör yapısını ve __init__.py dosyalarını kontrol edin.")
+    st.error(f"Modül yükleme hatası: {e}. Lütfen klasör yapısını kontrol edin.")
     st.stop()
+
+# --- SAYFA AYARLARI (En Üstte Olmalı) ---
+st.set_page_config(page_title="Görsel Oylama & Kürasyon", layout="wide", page_icon="🎨")
 
 db = DataManager()
 
-st.set_page_config(page_title="Kürasyon Paneli", layout="centered", page_icon="🎨")
-
 def get_asset_name(file_name, all_imgs):
-    """Görsel ismini listedeki sırasına göre formatlar."""
     try:
         idx = all_imgs.index(file_name) + 1
         return f"Eser #{idx:03d}"
@@ -39,17 +37,23 @@ def main():
     if "nickname" not in st.session_state:
         st.session_state.nickname = None
 
-    st.sidebar.title("👤 Katılımcı Paneli")
+    # --- SIDEBAR (YAN MENÜ) ---
+    st.sidebar.title("🎨 Proje Menüsü")
+    
+    # Sayfa Seçimi (Hakkımızda ilk sırada)
+    menu_choice = st.sidebar.radio("Git:", ["📖 Hakkımızda", "🎮 Seçim Ekranı", "📊 Değerlendirmelerim"])
+    
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("👤 Katılımcı Paneli")
 
+    # Giriş/Çıkış Mantığı Sidebar'da Kalmaya Devam Ediyor
     if st.session_state.user_id is None:
-        st.sidebar.info("Hoş geldiniz! Lütfen isminizi girin.")
+        st.sidebar.info("Oylama için giriş yapın.")
         name_input = st.sidebar.text_input("İsminiz:")
-        
         if st.sidebar.button("Giriş Yap 🚀"):
             if name_input:
                 name_clean = name_input.strip()
                 users = db.get_users()
-                
                 if name_clean in users:
                     st.session_state.user_id = users[name_clean]
                 else:
@@ -57,31 +61,58 @@ def main():
                     users[name_clean] = new_id
                     db.save_users(users)
                     st.session_state.user_id = new_id
-                
                 st.session_state.nickname = name_clean
                 st.rerun()
-        st.stop()
     else:
-        st.sidebar.success(f"Katılımcı: {st.session_state.nickname} (ID: {st.session_state.user_id})")
+        st.sidebar.success(f"Katılımcı: {st.session_state.nickname}")
         if st.sidebar.button("Çıkış Yap"):
             st.session_state.user_id = None
             st.session_state.nickname = None
             st.rerun()
 
-    tab_vote, tab_stats = st.tabs(["🎮 Seçim Ekranı", "📊 Değerlendirmelerim"])
+    # --- SAYFA YÖNETİMİ ---
+    if menu_choice == "📖 Hakkımızda":
+        render_about_section()
+    
+    elif menu_choice == "🎮 Seçim Ekranı":
+        if st.session_state.user_id is None:
+            st.warning("⚠️ Oylamaya başlamak için lütfen sol taraftaki panelden giriş yapın.")
+            render_about_section() # Giriş yapmamışsa yine de tanıtımı görsün
+        else:
+            render_voting_section()
 
-    with tab_vote:
-        render_voting_section()
+    elif menu_choice == "📊 Değerlendirmelerim":
+        if st.session_state.user_id is None:
+            st.warning("⚠️ İstatistiklerinizi görmek için giriş yapmalısınız.")
+        else:
+            render_stats_section()
 
-    with tab_stats:
-        render_stats_section()
-
-st.set_page_config(page_title="Görsel Oylama", layout="wide") 
+def render_about_section():
+    st.title("Projemize Hoş Geldiniz")
+    col1, col2 = st.columns([3, 2])
+    
+    with col1:
+        st.markdown("""
+        ### Estetik Bir Keşif Yolculuğu
+        Bu platform, görsel tercihlerimizi ve estetik algılarımızı daha iyi anlamak için tasarlanmış bir kürasyon alanıdır. 
+        Burada yapacağınız her seçim, hangi formların ve renklerin insan ruhunda daha güçlü bir karşılık bulduğunu anlamamıza yardımcı olur.
+        
+        ### Nasıl Katkıda Bulunabilirsiniz?
+        - **Giriş Yapın:** Sol menüden kendinize bir rumuz belirleyin.
+        - **Kıyaslayın:** 'Seçim Ekranı' sekmesinde karşınıza çıkan iki görselden size daha yakın geleni işaretleyin.
+        - **Şekillendirin:** Tercihleriniz, ileride oluşturacağımız yeni serilerin ve tasarımların temelini oluşturacak.
+        
+        *Katılımınız bizim için çok değerli. İyi keşifler!*
+        """)
+        if st.session_state.user_id is None:
+            st.info("💡 Başlamak için sol menüdeki **Katılımcı Paneli** üzerinden giriş yapabilirsiniz.")
+    
+    with col2:
+        # Placeholder estetik bir görsel
+        st.image("https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=800", caption="Estetik Algı ve Seçim")
 
 def render_voting_section():
-    # Görselleri al
     all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
-    
     if len(all_imgs) < 2:
         st.warning("Oylama için en az 2 görsel gerekli.")
         return
@@ -91,38 +122,34 @@ def render_voting_section():
 
     img_a, img_b = st.session_state.pair
 
-    # --- SİMETRİ VE BÜYÜKLÜK İÇİN CSS ---
     st.markdown("""
         <style>
         [data-testid="stImage"] img {
-            height: 450px; /* Tüm resimleri aynı yüksekliğe sabitler */
-            object-fit: cover; /* Resmi bozmadan alanı doldurur */
-            border-radius: 15px; /* Köşeleri yuvarlar, daha şık durur */
+            height: 450px; 
+            object-fit: cover;
+            border-radius: 15px;
         }
         .stButton button {
-            height: 60px; /* Butonları da büyütelim */
+            height: 60px;
             font-size: 20px !important;
         }
         </style>
     """, unsafe_allow_html=True)
 
-    # --- MERKEZİ DİZİLİM ---
-    # 0.5 - 4 - 0.5 - 4 - 0.5 oranları: Yanlarda minik boşluk, ortada dev görseller
     spacer1, col1, spacer2, col2, spacer3 = st.columns([0.5, 4, 0.5, 4, 0.5])
     
     with col1:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True)
-        if st.button(" .✅:: ", use_container_width=True):
+        if st.button(" .✅:: ", use_container_width=True, key="btn_a"):
             save_and_next(img_a, img_b, "A")
             
     with col2:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True)
-        if st.button(" ::✅. ", use_container_width=True):
+        if st.button(" ::✅. ", use_container_width=True, key="btn_b"):
             save_and_next(img_a, img_b, "B")
 
-    # --- ALT BUTONLAR (ORTALANMIŞ) ---
-    st.write("###") # Biraz boşluk
-    _, c_mid, _ = st.columns([2, 6, 2]) # Alt butonları çok yaymamak için
+    st.write("###") 
+    _, c_mid, _ = st.columns([2, 6, 2]) 
     with c_mid:
         sub_col1, sub_col2 = st.columns(2)
         with sub_col1:
@@ -131,6 +158,7 @@ def render_voting_section():
         with sub_col2:
             if st.button("❌ İkisi de Kötü ❌", use_container_width=True):
                 save_and_next(img_a, img_b, "Both Bad")
+
 def save_and_next(img_a, img_b, result):
     db.save_choice(
         user_id=st.session_state.user_id,
@@ -144,8 +172,6 @@ def save_and_next(img_a, img_b, result):
 def render_stats_section():
     st.title("📊 Geçmiş Seçimlerin")
     choices = db.get_choices()
-    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg"))])
-    
     my_choices = [c for c in choices if str(c.get("user_id")) == str(st.session_state.user_id)]
 
     if not my_choices:
@@ -153,7 +179,6 @@ def render_stats_section():
         return
 
     st.metric("Toplam Oy", len(my_choices))
-    
     with st.expander("Son Seçimlerini Gör"):
         for c in reversed(my_choices[-10:]):
             st.write(f"🕒 {c['timestamp'][:16]} | Sonuç: **{c['result']}**")
