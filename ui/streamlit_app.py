@@ -68,7 +68,7 @@ def main():
             st.session_state.nickname = None
             st.rerun()
 
-    tab_vote, tab_stats = st.tabs(["🎮 Seçim Yap", "📊 Değerlendirmelerim"])
+    tab_vote, tab_stats = st.tabs(["🎮 Seçim Ekranı", "📊 Değerlendirmelerim"])
 
     with tab_vote:
         render_voting_section()
