@@ -95,13 +95,13 @@ def render_voting_section():
     with col1:
         # BURASI DEĞİŞTİ: caption=img_a yerine sabit yazı veya boşluk
         st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption="Seçenek A", use_container_width=True)
-        if st.button("⬆️ A Daha İyi", use_container_width=True):
+        if st.button(" A ", use_container_width=True):
             save_and_next(img_a, img_b, "A")
             
     with col2:
         # BURASI DEĞİŞTİ: caption=img_b yerine sabit yazı veya boşluk
         st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption="Seçenek B", use_container_width=True)
-        if st.button("⬇️ B Daha İyi", use_container_width=True):
+        if st.button(" B ", use_container_width=True):
             save_and_next(img_a, img_b, "B")
 
     # --- Ortak Butonlar ---
