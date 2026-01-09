@@ -1,51 +1,96 @@
 import streamlit as st
-from streamlit_gsheets import GSheetsConnection
 import pandas as pd
+import gspread
+from google.oauth2.service_account import Credentials
 from datetime import datetime
 
 class DataManager:
     def __init__(self):
-        # Bağlantıyı oluştururken secrets bloğunu zorla seçiyoruz
-        self.conn = st.connection("gsheets", type=GSheetsConnection)
+        # Google API Yetkileri (Scopes)
+        scopes = [
+            "https://www.googleapis.com/auth/spreadsheets",
+            "https://www.googleapis.com/auth/drive"
+        ]
+        
+        try:
+            # Secrets'tan bilgileri çekiyoruz
+            # [connections.gsheets] altındaki bilgileri bir sözlük olarak al
+            credentials_info = st.secrets["connections"]["gsheets"]
+
+            # Kimlik doğrulama
+            creds = Credentials.from_service_account_info(
+                credentials_info,
+                scopes=scopes
+            )
+            
+            # Bağlantıyı kur
+            self.client = gspread.authorize(creds)
+            
+            # Dosyayı URL üzerinden bul
+            sheet_url = credentials_info["spreadsheet"]
+            self.sheet = self.client.open_by_url(sheet_url)
+            
+        except Exception as e:
+            st.error(f"Bağlantı Hatası: {e}")
+            st.stop()
 
     def get_users(self):
         try:
-            df = self.conn.read(worksheet="users", ttl=0)
-            if df is None or df.empty: return {}
-            # Sütun isimlerini temizle
-            df.columns = [c.strip().lower() for c in df.columns]
-            return {str(row['nickname']).strip(): int(row['user_id']) for _, row in df.iterrows()}
-        except Exception as e:
-            st.error(f"Kullanıcılar okunamadı (Secrets hatası olabilir): {e}")
+            worksheet = self.sheet.worksheet("users")
+            # Tüm kayıtları çek (Liste listesi olarak gelir)
+            data = worksheet.get_all_records()
+            
+            users_dict = {}
+            for row in data:
+                # Sütun isimleri Sheets'te 'nickname' ve 'user_id' olmalı
+                nick = str(row['nickname']).strip()
+                uid = int(row['user_id'])
+                users_dict[nick] = uid
+            return users_dict
+        except gspread.WorksheetNotFound:
+            st.error("'users' sayfası bulunamadı!")
+            return {}
+        except Exception:
             return {}
 
     def save_users(self, users_dict):
-        df = pd.DataFrame(list(users_dict.items()), columns=['nickname', 'user_id'])
         try:
-            # Bu satır UnsupportedOperationError veriyorsa Secrets eksiktir
-            self.conn.update(worksheet="users", data=df)
+            worksheet = self.sheet.worksheet("users")
+            # Sayfayı temizle (Başlık hariç)
+            worksheet.clear()
+            
+            # Başlıkları tekrar yaz
+            worksheet.append_row(["nickname", "user_id"])
+            
+            # Verileri hazırla
+            rows = []
+            for nick, uid in users_dict.items():
+                rows.append([nick, uid])
+            
+            # Hepsini tek seferde yaz
+            worksheet.append_rows(rows)
+            
         except Exception as e:
-            st.error(f"Yazma yetkisi yok! Lütfen Secrets panelini kontrol edin. Hata: {e}")
+            st.error(f"Kullanıcı kaydedilemedi: {e}")
 
     def get_choices(self):
         try:
-            df = self.conn.read(worksheet="choices", ttl=0)
-            return df.to_dict(orient="records") if df is not None else []
+            worksheet = self.sheet.worksheet("choices")
+            return worksheet.get_all_records()
         except:
             return []
 
     def save_choice(self, user_id, img_a, img_b, result):
-        choices = self.get_choices()
-        new_row = {
-            "user_id": int(user_id),
-            "img_a": img_a,
-            "img_b": img_b,
-            "result": result,
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        }
-        choices.append(new_row)
-        df_final = pd.DataFrame(choices)
         try:
-            self.conn.update(worksheet="choices", data=df_final)
+            worksheet = self.sheet.worksheet("choices")
+            new_row = [
+                int(user_id),
+                img_a,
+                img_b,
+                result,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ]
+            # Sadece yeni satırı en alta ekle (Daha hızlı ve güvenli)
+            worksheet.append_row(new_row)
         except Exception as e:
             st.error(f"Seçim kaydedilemedi: {e}")
