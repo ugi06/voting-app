@@ -1,33 +1,37 @@
-# 🎨 Görsel Oylama Uygulaması
+# 🎨 NFT & Visual Voting Application
 
-Bu uygulama, görsel bir koleksiyonun (illüstrasyon vb.) topluluk tarafından ikili karşılaştırmalar yoluyla oylanmasını sağlayan, bulut tabanlı bir web uygulamasıdır.
+This application is a cloud-based web platform designed to rank a visual collection (NFTs, illustrations, or designs) through community-driven pairwise comparisons. User preferences are captured in real-time and synchronized with Google Sheets.
 
-## 🚀 Özellikler
+## 🚀 Features
 
-- **İkili Karşılaştırma:** Kullanıcılara rastgele iki görsel sunulur ve "A", "B", "İkisi de İyi" veya "İkisi de Kötü" seçenekleriyle oylama yapmaları istenir.
-- **Google Sheets Entegrasyonu:** Tüm oylama verileri ve kullanıcı kayıtları bir Google Sheets dosyasında güvenli ve merkezi bir şekilde saklanır.
-- **Responsive Tasarım:** Hem bilgisayardan hem de mobil cihazlardan sorunsuz erişim imkanı sağlar.
-- **Kullanıcı Kaydı:** Basit bir rumuz (nickname) ile giriş yapılarak kullanıcı bazlı veri takibi yapılır.
-- **Veri Güvenliği:** Google Service Account kullanılarak güvenli API bağlantısı kurulur.
+- **Pairwise Comparison:** Users are presented with two random images and vote for "A", "B", "Both Good", or "Both Bad".
+- **Google Sheets Integration:** All voting data and user registrations are securely stored in a centralized Google Sheets database.
+- **Responsive Design:** Fully optimized for both desktop and mobile devices.
+- **User Authentication:** Simple nickname-based entry for tracking unique user contributions.
+- **Data Integrity Tools:** Includes a maintenance script to sync the database if images are removed from the repository.
 
-## 📁 Proje Yapısı
+## 📁 Project Structure
 
 ```text
-├── .streamlit/             # Streamlit ayarları ve gizli anahtarlar
+├── .streamlit/             # Streamlit configuration and encrypted secrets
 ├── data/
-│   └── database_manager.py # Google Sheets bağlantı motoru
-├── images/                 # Oylanacak görsellerin bulunduğu klasör
+│   └── database_manager.py # The engine connecting to Google Sheets API
+├── images/                 # Folder containing images to be voted on
 ├── ui/
-│   └── streamlit_app.py    # Uygulamanın arayüzü ve ana mantığı
-├── requirements.txt        # Gerekli Python kütüphaneleri
-└── cleanup_sheets.py       # (Opsiyonel) Veri temizleme ve yedekleme scripti
+│   └── streamlit_app.py    # Main application interface and logic
+├── requirements.txt        # Required Python libraries
+└── cleanup_sheets.py       # (Utility) Script for data cleanup and local backup
+
 ```
 
-## ⚖️ Lisans ve Telif Hakkı
 
-Bu proje içerisindeki tüm kaynak kodlar ve **`images/` klasöründe yer alan tüm görseller** fikri mülkiyet hakları ile korunmaktadır.
+## ⚖️ License & Copyright
+All rights reserved. This project and its contents are protected under intellectual property laws.
 
-- **Görseller:** Hiçbir şekilde kopyalanamaz, çoğaltılamaz ve NFT platformlarında veya başka mecralarda ticari amaçla kullanılamaz.
-- **Kod:** Eğitim ve inceleme amaçlı paylaşılmıştır; yazılı izin alınmadan ticari projelerde kullanılamaz.
+# Artworks: 
+All images within the images/ directory are the sole property of the creator. They may not be copied, reproduced, minted as NFTs, or used for any commercial purposes without explicit written consent.
 
-© 2026 [Uğur Taşdelen /Vote-App]. Tüm Hakları Saklıdır.
+# Software:
+ The source code is provided for educational and portfolio purposes. Commercial redistribution of the code is prohibited.
+
+# © 2026 [Uğur Taşdelen /Vote]. All Rights Reserved.
