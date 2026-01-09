@@ -34,4 +34,4 @@ All images within the images/ directory are the sole property of the creator. Th
 # Software:
  The source code is provided for educational and portfolio purposes. Commercial redistribution of the code is prohibited.
 
-# © 2026 [Uğur Taşdelen /Vote]. All Rights Reserved.
+© 2026 [Uğur Taşdelen /Vote]. All Rights Reserved.
