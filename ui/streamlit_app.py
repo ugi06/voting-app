@@ -112,12 +112,12 @@ def render_voting_section():
     
     with col1:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True)
-        if st.button(" İlki Daha İyi", use_container_width=True):
+        if st.button(" ⬆️ ", use_container_width=True):
             save_and_next(img_a, img_b, "A")
             
     with col2:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True)
-        if st.button(" İkincisi Daha İyi", use_container_width=True):
+        if st.button(" ⬇️ ", use_container_width=True):
             save_and_next(img_a, img_b, "B")
 
     # --- ALT BUTONLAR (ORTALANMIŞ) ---
