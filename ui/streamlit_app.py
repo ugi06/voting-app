@@ -76,44 +76,61 @@ def main():
     with tab_stats:
         render_stats_section()
 
+st.set_page_config(page_title="Görsel Oylama", layout="wide") 
+
 def render_voting_section():
-    # Klasördeki resimleri listele
+    # Görselleri al
     all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
     
     if len(all_imgs) < 2:
         st.warning("Oylama için en az 2 görsel gerekli.")
         return
 
-    # Eğer hafızada seçili bir çift yoksa rastgele seç
     if 'pair' not in st.session_state or st.session_state.pair is None:
         st.session_state.pair = random.sample(all_imgs, 2)
 
     img_a, img_b = st.session_state.pair
-    
-    col1, col2 = st.columns(2)
+
+    # --- SİMETRİ VE BÜYÜKLÜK İÇİN CSS ---
+    st.markdown("""
+        <style>
+        [data-testid="stImage"] img {
+            height: 450px; /* Tüm resimleri aynı yüksekliğe sabitler */
+            object-fit: cover; /* Resmi bozmadan alanı doldurur */
+            border-radius: 15px; /* Köşeleri yuvarlar, daha şık durur */
+        }
+        .stButton button {
+            height: 60px; /* Butonları da büyütelim */
+            font-size: 20px !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # --- MERKEZİ DİZİLİM ---
+    # 0.5 - 4 - 0.5 - 4 - 0.5 oranları: Yanlarda minik boşluk, ortada dev görseller
+    spacer1, col1, spacer2, col2, spacer3 = st.columns([0.5, 4, 0.5, 4, 0.5])
     
     with col1:
-        # BURASI DEĞİŞTİ: caption=img_a yerine sabit yazı veya boşluk
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), caption="Seçenek A", use_container_width=True)
-        if st.button(" A ", use_container_width=True):
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True)
+        if st.button("⬆️ A Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "A")
             
     with col2:
-        # BURASI DEĞİŞTİ: caption=img_b yerine sabit yazı veya boşluk
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), caption="Seçenek B", use_container_width=True)
-        if st.button(" B ", use_container_width=True):
+        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True)
+        if st.button("⬇️ B Daha İyi", use_container_width=True):
             save_and_next(img_a, img_b, "B")
 
-    # --- Ortak Butonlar ---
-    st.write("---")
-    c1, c2 = st.columns(2)
-    with c1:
-        if st.button("🌟 İkisi de İyi", use_container_width=True):
-            save_and_next(img_a, img_b, "Both Good")
-    with c2:
-        if st.button("❌ İkisi de Kötü", use_container_width=True):
-            save_and_next(img_a, img_b, "Both Bad")
-
+    # --- ALT BUTONLAR (ORTALANMIŞ) ---
+    st.write("###") # Biraz boşluk
+    _, c_mid, _ = st.columns([2, 6, 2]) # Alt butonları çok yaymamak için
+    with c_mid:
+        sub_col1, sub_col2 = st.columns(2)
+        with sub_col1:
+            if st.button("🌟 İkisi de İyi", use_container_width=True):
+                save_and_next(img_a, img_b, "Both Good")
+        with sub_col2:
+            if st.button("❌ İkisi de Kötü", use_container_width=True):
+                save_and_next(img_a, img_b, "Both Bad")
 def save_and_next(img_a, img_b, result):
     db.save_choice(
         user_id=st.session_state.user_id,
