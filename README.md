@@ -21,3 +21,13 @@ Bu uygulama, görsel bir koleksiyonun (illüstrasyon vb.) topluluk tarafından i
 │   └── streamlit_app.py    # Uygulamanın arayüzü ve ana mantığı
 ├── requirements.txt        # Gerekli Python kütüphaneleri
 └── cleanup_sheets.py       # (Opsiyonel) Veri temizleme ve yedekleme scripti
+
+
+## ⚖️ Lisans ve Telif Hakkı
+
+Bu proje içerisindeki tüm kaynak kodlar ve **`images/` klasöründe yer alan tüm görseller** fikri mülkiyet hakları ile korunmaktadır.
+
+- **Görseller:** Hiçbir şekilde kopyalanamaz, çoğaltılamaz ve NFT platformlarında veya başka mecralarda ticari amaçla kullanılamaz.
+- **Kod:** Eğitim ve inceleme amaçlı paylaşılmıştır; yazılı izin alınmadan ticari projelerde kullanılamaz.
+
+© 2026 [Uğur Taşdelen /Vote-App]. Tüm Hakları Saklıdır.
