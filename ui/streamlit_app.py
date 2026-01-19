@@ -102,13 +102,19 @@ def render_login_screen():
                     if user_info:
                         # Kullanıcı var, bilgileri tam mı?
                         # (Not: Google Sheets'ten boş hücre bazen boş string '' gelir)
-                        if user_info.get('age_range') and user_info.get('gender'):
-                            # HER ŞEY TAMAM -> DİREKT GİRİŞ
-                            st.session_state.user_id = user_info['user_id']
-                            st.session_state.nickname = user_info['nickname']
-                            st.success(f"Tekrar hoşgeldin, {user_info['nickname']}!")
-                            t.time.sleep(1)
-                            st.rerun()
+                        if new_uid:
+                            st.session_state.user_id = new_uid
+                            st.session_state.nickname = nick
+                            st.success("Giriş Başarılı!")
+                        
+                        # Uyutma komutu (Artık 't' kullanıyoruz)
+                            t.sleep(1) 
+                        
+                        # Versiyon uyumluluğu için rerun (Yeniden başlatma) kontrolü
+                            try:
+                                st.rerun()
+                            except AttributeError:
+                                st.experimental_rerun()
                         else:
                             # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA
                             st.session_state.temp_nick = user_info['nickname']
