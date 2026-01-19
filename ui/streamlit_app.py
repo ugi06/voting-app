@@ -83,107 +83,64 @@ def get_smart_pair(all_imgs):
 
 
 def render_login_screen():
+    # Sayfayı ortalamak için kolon yapısı
     c1, c2, c3 = st.columns([1, 2, 1])
-    with c2:
+    
+    with c2: # Orta kolon
         st.title("Sanat Kürasyon Projesi")
         
-        # Adım 1: Sadece Rumuz Girişi
+        # --- ADIM 1: Hangi Aşamadayız? ---
+        # Eğer henüz bir aşama yoksa, varsayılan olarak 'check_nick' (Rumuz Kontrol) olsun.
         if 'login_step' not in st.session_state:
             st.session_state.login_step = 'check_nick'
-            
+
+        # --- SENARYO A: SADECE RUMUZ SORMA ---
         if st.session_state.login_step == 'check_nick':
+            st.markdown("Devam etmek için lütfen rumuzunuzu giriniz.")
+            
             with st.form("nick_form"):
-                nick_input = st.text_input("Rumuzunuzu giriniz:")
+                nick_input = st.text_input("Rumuz / Takma Ad:")
                 check_btn = st.form_submit_button("Devam Et")
                 
                 if check_btn and nick_input:
+                    # Veritabanından kullanıcıyı sor
                     user_info = db.get_user_info(nick_input)
                     
                     if user_info:
-                        # Kullanıcı var, bilgileri tam mı?
-                        # (Not: Google Sheets'ten boş hücre bazen boş string '' gelir)
-                        if new_uid:
-                            st.session_state.user_id = new_uid
-                            st.session_state.nickname = nick
-                            st.success("Giriş Başarılı!")
-                        
-                        # Uyutma komutu (Artık 't' kullanıyoruz)
-                            t.sleep(1) 
-                        
-                        # Versiyon uyumluluğu için rerun (Yeniden başlatma) kontrolü
+                        # Kullanıcı bulundu. Bilgileri tam mı?
+                        # (Hem yaş hem cinsiyet dolu olmalı)
+                        if user_info.get('age_range') and user_info.get('gender'):
+                            # HER ŞEY TAMAM -> DİREKT GİRİŞ
+                            st.session_state.user_id = user_info['user_id']
+                            st.session_state.nickname = user_info['nickname']
+                            st.success(f"Tekrar hoşgeldin, {user_info['nickname']}!")
+                            t.sleep(1) # 'time' yerine 't' kullanıyoruz
                             try:
                                 st.rerun()
-                            except AttributeError:
+                            except:
                                 st.experimental_rerun()
                         else:
-                            # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA
+                            # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA GİT
                             st.session_state.temp_nick = user_info['nickname']
                             st.session_state.login_step = 'update_profile'
                             st.rerun()
                     else:
-                        # KULLANICI YOK -> YENİ KAYIT EKRANINA
+                        # KULLANICI YOK -> YENİ KAYIT EKRANINA GİT
                         st.session_state.temp_nick = nick_input
                         st.session_state.login_step = 'register_new'
                         st.rerun()
 
-        # Adım 2: Eski Kullanıcı Profil Tamamlama (Update)
+        # --- SENARYO B: ESKİ KULLANICI GÜNCELLEME (UPDATE) ---
         elif st.session_state.login_step == 'update_profile':
-            st.warning(f"Hoşgeldin {st.session_state.temp_nick}, proje güncellendiği için eksik bilgileri tamamlamalıyız.")
+            st.warning(f"Hoşgeldin {st.session_state.temp_nick}, proje güncellendiği için eksik demografik bilgileri tamamlamalıyız.")
+            
             with st.form("update_form"):
-                age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
-                gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
-                
-                # KVKK burada da zorunlu çünkü yeni veri alıyoruz
-                with st.expander("📝 KVKK ve Aydınlatma Metnini Oku (Önemli)"):
-                    st.markdown("""
-                    ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
-                    
-                    Bu proje, üretken sanat (Generative Art) eserlerinin topluluk tercihlerine göre değerlendirilmesi amacıyla yürütülen bağımsız bir araştırma ve geliştirme çalışmasıdır. Veri Sorumlusu sıfatıyla proje ekibi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verilerinizi aşağıda açıklanan kapsamda işliyoruz.
-
-                    **1. İŞLENEN KİŞİSEL VERİLERİNİZ**
-                    Sisteme kayıt ve kullanım esnasında şu verileriniz işlenmektedir:
-                    * **Kimlik/İletişim Bilgisi:** Rumuz (Nickname). (Gerçek adınızı kullanmak zorunda değilsiniz).
-                    * **Demografik Veriler:** Yaş Aralığı ve Cinsiyet bilgileri.
-                    * **İşlem Güvenliği ve Davranış:** Sisteme giriş zamanı, oylama tercihleriniz (Seçilen A/B görseli), IP adresi (otomatik sistem logları).
-
-                    **2. VERİLERİN İŞLENME AMACI**
-                    Toplanan verileriniz şu amaçlarla işlenecektir:
-                    * Sanat eserlerinin beğeni oranlarının demografik gruplara (Yaş, Cinsiyet) göre analiz edilmesi ve raporlanması (Profilleme).
-                    * Eserlerin "Nadirliğinin" (Rarity) ve piyasa değerinin topluluk oylarıyla belirlenmesi.
-                    * Aynı kullanıcının mükerrer oy kullanmasını engellemek ve sistem güvenliğini sağlamak.
-                    
-                    **3. VERİLERİN AKTARILMASI (YURT DIŞI İZNİ)**
-                    Projenin teknik altyapısı **Google Cloud** ve veritabanı olarak **Google Sheets** üzerinde çalışmaktadır. Bu nedenle, sisteme girdiğiniz veriler, sunucuları yurt dışında bulunan Google Inc. altyapısında saklanmaktadır. **Bu metni onaylayarak, verilerinizin hizmetin sağlanabilmesi amacıyla yurt dışına aktarılmasını ve orada saklanmasını kabul etmiş sayılırsınız.**
-
-                    **4. HAKLARINIZ**
-                    KVKK’nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, verilerinizin silinmesini isteme ve aleyhinize çıkan analiz sonuçlarına itiraz etme hakkına sahipsiniz.
-                    
-                    *Bu proje ticari bir kar amacı gütmeyen, deneysel bir yazılım çalışmasıdır.*
-                    """)
-                kvkk = st.checkbox("Onaylıyorum")
-                
-                if st.form_submit_button("Bilgileri Güncelle ve Gir"):
-                    if kvkk:
-                        db.update_user_profile(st.session_state.temp_nick, age, gender)
-                        # ID'yi tekrar çekmemiz lazım veya önceki sorgudan saklamalıydık.
-                        # Basitlik için tekrar sorgu yapıp alabiliriz:
-                        u_info = db.get_user_info(st.session_state.temp_nick)
-                        st.session_state.user_id = u_info['user_id']
-                        st.session_state.nickname = u_info['nickname']
-                        st.rerun()
-                    else:
-                        st.warning("KVKK onayı gereklidir.")
-
-        # Adım 3: Yeni Kayıt (Register)
-        elif st.session_state.login_step == 'register_new':
-            st.info(f"Hoşgeldin {st.session_state.temp_nick}, seni ilk kez görüyoruz. Kaydını oluşturalım.")
-            with st.form("register_form"):
-                # Rumuz zaten girilmişti, tekrar sormaya gerek yok ama teyit için gösterilebilir
                 st.write(f"Rumuz: **{st.session_state.temp_nick}**")
                 age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
                 gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
                 
-                with st.expander("📝 KVKK ve Aydınlatma Metnini Oku (Önemli)"):
+                st.markdown("---")
+                with st.expander("📝 KVKK ve Aydınlatma Metni"):
                     st.markdown("""
                     ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
                     
@@ -209,16 +166,82 @@ def render_login_screen():
                     
                     *Bu proje ticari bir kar amacı gütmeyen, deneysel bir yazılım çalışmasıdır.*
                     """)
-                kvkk = st.checkbox("Onaylıyorum")
                 
-                if st.form_submit_button("Kaydı Tamamla"):
+                kvkk = st.checkbox("Aydınlatma metnini okudum, kabul ediyorum.")
+                
+                update_btn = st.form_submit_button("Bilgileri Güncelle ve Gir")
+                
+                if update_btn:
                     if kvkk:
-                        new_uid = db.register_user(st.session_state.temp_nick, age, gender)
-                        st.session_state.user_id = new_uid
-                        st.session_state.nickname = st.session_state.temp_nick
+                        # Güncelleme fonksiyonunu çağır
+                        db.update_user_profile(st.session_state.temp_nick, age, gender)
+                        
+                        # ID bilgisini tekrar çekip içeri al
+                        u_info = db.get_user_info(st.session_state.temp_nick)
+                        st.session_state.user_id = u_info['user_id']
+                        st.session_state.nickname = u_info['nickname']
+                        
+                        st.success("Bilgiler güncellendi, giriş yapılıyor...")
+                        t.sleep(1)
                         st.rerun()
                     else:
-                        st.warning("KVKK onayı gereklidir.")
+                        st.error("Lütfen KVKK metnini onaylayınız.")
+
+        # --- SENARYO C: YENİ KULLANICI KAYDI (REGISTER) ---
+        elif st.session_state.login_step == 'register_new':
+            st.info(f"Merhaba **{st.session_state.temp_nick}**, seni ilk kez görüyoruz. Kaydını oluşturalım.")
+            
+            with st.form("register_form"):
+                st.write(f"Kullanılacak Rumuz: **{st.session_state.temp_nick}**")
+                age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
+                gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
+                
+                st.markdown("---")
+                with st.expander("📝 KVKK ve Aydınlatma Metni"):
+                    st.markdown("""
+                    ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
+                    
+                    Bu proje, üretken sanat (Generative Art) eserlerinin topluluk tercihlerine göre değerlendirilmesi amacıyla yürütülen bağımsız bir araştırma ve geliştirme çalışmasıdır. Veri Sorumlusu sıfatıyla proje ekibi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verilerinizi aşağıda açıklanan kapsamda işliyoruz.
+
+                    **1. İŞLENEN KİŞİSEL VERİLERİNİZ**
+                    Sisteme kayıt ve kullanım esnasında şu verileriniz işlenmektedir:
+                    * **Kimlik/İletişim Bilgisi:** Rumuz (Nickname). (Gerçek adınızı kullanmak zorunda değilsiniz).
+                    * **Demografik Veriler:** Yaş Aralığı ve Cinsiyet bilgileri.
+                    * **İşlem Güvenliği ve Davranış:** Sisteme giriş zamanı, oylama tercihleriniz (Seçilen A/B görseli), IP adresi (otomatik sistem logları).
+
+                    **2. VERİLERİN İŞLENME AMACI**
+                    Toplanan verileriniz şu amaçlarla işlenecektir:
+                    * Sanat eserlerinin beğeni oranlarının demografik gruplara (Yaş, Cinsiyet) göre analiz edilmesi ve raporlanması (Profilleme).
+                    * Eserlerin "Nadirliğinin" (Rarity) ve piyasa değerinin topluluk oylarıyla belirlenmesi.
+                    * Aynı kullanıcının mükerrer oy kullanmasını engellemek ve sistem güvenliğini sağlamak.
+                    
+                    **3. VERİLERİN AKTARILMASI (YURT DIŞI İZNİ)**
+                    Projenin teknik altyapısı **Google Cloud** ve veritabanı olarak **Google Sheets** üzerinde çalışmaktadır. Bu nedenle, sisteme girdiğiniz veriler, sunucuları yurt dışında bulunan Google Inc. altyapısında saklanmaktadır. **Bu metni onaylayarak, verilerinizin hizmetin sağlanabilmesi amacıyla yurt dışına aktarılmasını ve orada saklanmasını kabul etmiş sayılırsınız.**
+
+                    **4. HAKLARINIZ**
+                    KVKK’nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, verilerinizin silinmesini isteme ve aleyhinize çıkan analiz sonuçlarına itiraz etme hakkına sahipsiniz.
+                    
+                    *Bu proje ticari bir kar amacı gütmeyen, deneysel bir yazılım çalışmasıdır.*
+                    """)
+                
+                kvkk = st.checkbox("Aydınlatma metnini okudum, kabul ediyorum.")
+                
+                reg_btn = st.form_submit_button("Kaydı Tamamla ve Gir 🚀")
+                
+                if reg_btn:
+                    if kvkk:
+                        # Yeni kayıt fonksiyonunu çağır
+                        new_uid = db.register_user(st.session_state.temp_nick, age, gender)
+                        
+                        if new_uid:
+                            st.session_state.user_id = new_uid
+                            st.session_state.nickname = st.session_state.temp_nick
+                            st.success("Kayıt Başarılı! Yönlendiriliyorsunuz...")
+                            t.sleep(1)
+                            st.rerun()
+                    else:
+                        st.error("Lütfen KVKK metnini onaylayınız.")
+                    
 
 def main():
     # CSS'i yükle
