@@ -249,11 +249,7 @@ def main():
         render_stats_section() # Mevcut fonksiyonunuzu buraya bağlıyoruz
         
     with tab3:
-        st.markdown("""
-        ### Proje Hakkında
-        Bu çalışma, üretken sanat eserlerinin (Generative Art) topluluk odaklı değerlemesini yapmayı amaçlar.
-        ... (Proje metniniz) ...
-        """)
+        render_about_section()
  
 
 def render_about_section():
