@@ -53,25 +53,27 @@ class DataManager:
         except Exception:
             return {}
 
-    def save_users(self, users_dict):
+    def register_user(self, nickname, age_range, gender):
         try:
             worksheet = self.sheet.worksheet("users")
-            # Sayfayı temizle (Başlık hariç)
-            worksheet.clear()
             
-            # Başlıkları tekrar yaz
-            worksheet.append_row(["nickname", "user_id"])
+            # Yeni kullanıcı ID oluştur (Mevcut satır sayısı + 1)
+            # Not: Daha sağlam ID üretimi için uuid kullanılabilir ama şimdilik bu yeterli.
+            new_id = len(worksheet.get_all_values())  # Başlık dahil satır sayısı ID olur
             
-            # Verileri hazırla
-            rows = []
-            for nick, uid in users_dict.items():
-                rows.append([nick, uid])
+            new_row = [
+                nickname,
+                new_id,
+                age_range,
+                gender,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ]
             
-            # Hepsini tek seferde yaz
-            worksheet.append_rows(rows)
-            
+            worksheet.append_row(new_row)
+            return new_id
         except Exception as e:
-            st.error(f"Kullanıcı kaydedilemedi: {e}")
+            st.error(f"Kullanıcı kayıt hatası: {e}")
+            return None
 
     def get_choices(self):
         try:

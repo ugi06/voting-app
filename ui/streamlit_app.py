@@ -3,7 +3,7 @@ import sys
 import streamlit as st
 import random
 from PIL import Image
-from datetime import datetime
+from datetime import datetime, time
 from collections import Counter
 
 # --- DIZIN AYARLARI ---
@@ -31,61 +31,137 @@ def get_asset_name(file_name, all_imgs):
     except:
         return "Bilinmeyen Eser"
 
+
+def load_custom_css():
+    st.markdown("""
+        <style>
+        /* Resimlerin kapsayıcıya sığması ve kesilmemesi için */
+        div[data-testid="stImage"] img {
+            height: 400px; 
+            object-fit: contain !important;
+            width: 100%;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+        }
+        /* Mobilde yükseklik ayarı */
+        @media (max-width: 768px) {
+            div[data-testid="stImage"] img {
+                height: 250px !important;
+            }
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+@st.cache_data(ttl=30) # 30 saniyede bir veritabanını hatırla
+def get_smart_pair(all_imgs):
+    # Geçmiş oyları çek
+    choices = db.get_choices()
+    
+    # Her resim kaç kere görüntülenmiş say
+    view_counts = {img: 0 for img in all_imgs}
+    for c in choices:
+        # Eski veri yapısında hata almamak için kontrol
+        a = c.get('img_a') or c.get('1') # Sütun isimlendirmesine göre değişebilir
+        b = c.get('img_b') or c.get('2')
+        if a in view_counts: view_counts[a] += 1
+        if b in view_counts: view_counts[b] += 1
+    
+    # En az görüntülenen sayısını bul
+    if not view_counts: return random.sample(all_imgs, 2)
+    
+    min_val = min(view_counts.values())
+    
+    # Havuz: En az görüntülenenler ve onların +1 fazlası (çeşitlilik için)
+    pool = [img for img, cnt in view_counts.items() if cnt <= min_val + 1]
+    
+    # Havuzda yeterli resim yoksa tüm listeye dön
+    if len(pool) < 2:
+        pool = all_imgs
+        
+    return random.sample(pool, 2)
+
+
+def render_login_screen():
+    c1, c2, c3 = st.columns([1, 2, 1])
+    with c2: # Ortadaki kolon
+        st.title("Sanat Kürasyon Projesi")
+        st.markdown("Lütfen başlamak için bilgilerinizi giriniz.")
+        
+        with st.form("login_form"):
+            nick = st.text_input("Rumuz / Takma Ad")
+            age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
+            gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
+            
+            st.markdown("---")
+            with st.expander("📝 KVKK ve Aydınlatma Metnini Oku"):
+                st.write("""
+                **AYDINLATMA METNİ**
+                Bu proje kapsamında paylaştığınız yaş, cinsiyet ve görsel tercih verileri, 
+                sanat eserlerinin topluluk beğenisini ölçmek ve bilimsel analiz/fiyatlandırma 
+                çalışmaları yapmak amacıyla anonim olarak işlenecektir. 
+                Verileriniz 3. şahıslarla paylaşılmaz.
+                """)
+            
+            kvkk = st.checkbox("Aydınlatma metnini okudum, verilerimin işlenmesini kabul ediyorum.")
+            
+            submit = st.form_submit_button("Projeye Giriş Yap 🚀")
+            
+            if submit:
+                if not nick:
+                    st.warning("Lütfen bir rumuz giriniz.")
+                elif not kvkk:
+                    st.warning("Devam etmek için KVKK onayını vermelisiniz.")
+                else:
+                    # Kayıt işlemi
+                    new_uid = db.register_user(nick, age, gender)
+                    if new_uid:
+                        st.session_state.user_id = new_uid
+                        st.session_state.nickname = nick
+                        st.success("Giriş Başarılı!")
+                        time.sleep(1)
+                        st.rerun()
+
 def main():
+    # CSS'i yükle
+    load_custom_css()
+
+    # Session State Kontrolleri
     if "user_id" not in st.session_state:
         st.session_state.user_id = None
-    if "nickname" not in st.session_state:
-        st.session_state.nickname = None
 
-    # --- SIDEBAR (YAN MENÜ) ---
-    st.sidebar.title("🎨 Proje Menüsü")
+    # --- AKIŞ KONTROLÜ ---
     
-    # Sayfa Seçimi (Hakkımızda ilk sırada)
-    menu_choice = st.sidebar.radio("Git:", ["📖 Hakkımızda", "🎮 Seçim Ekranı", "📊 Değerlendirmelerim"])
-    
-    st.sidebar.markdown("---")
-    st.sidebar.subheader("👤 Katılımcı Paneli")
-
-    # Giriş/Çıkış Mantığı Sidebar'da Kalmaya Devam Ediyor
+    # 1. Kullanıcı Giriş Yapmamışsa -> Login Ekranı
     if st.session_state.user_id is None:
-        st.sidebar.info("Oylama için giriş yapın.")
-        name_input = st.sidebar.text_input("İsminiz:")
-        if st.sidebar.button("Giriş Yap 🚀"):
-            if name_input:
-                name_clean = name_input.strip()
-                users = db.get_users()
-                if name_clean in users:
-                    st.session_state.user_id = users[name_clean]
-                else:
-                    new_id = max(users.values(), default=0) + 1
-                    users[name_clean] = new_id
-                    db.save_users(users)
-                    st.session_state.user_id = new_id
-                st.session_state.nickname = name_clean
-                st.rerun()
-    else:
-        st.sidebar.success(f"Katılımcı: {st.session_state.nickname}")
-        if st.sidebar.button("Çıkış Yap"):
-            st.session_state.user_id = None
-            st.session_state.nickname = None
-            st.rerun()
+        render_login_screen()
+        return  # Fonksiyonu burada kes, aşağıya inme.
 
-    # --- SAYFA YÖNETİMİ ---
-    if menu_choice == "📖 Hakkımızda":
-        render_about_section()
+    # 2. Kullanıcı Giriş Yapmışsa -> Ana Uygulama (Tab Yapısı)
     
-    elif menu_choice == "🎮 Seçim Ekranı":
-        if st.session_state.user_id is None:
-            st.warning("⚠️ Oylamaya başlamak için lütfen sol taraftaki panelden giriş yapın.")
-            render_about_section() # Giriş yapmamışsa yine de tanıtımı görsün
-        else:
-            render_voting_section()
+    # Üst bar (Kullanıcı bilgisi ve Çıkış)
+    col_info, col_logout = st.columns([8, 2])
+    col_info.info(f"👤 Kullanıcı: **{st.session_state.nickname}**")
+    if col_logout.button("Çıkış Yap", key="logout_top"):
+        st.session_state.user_id = None
+        st.session_state.nickname = None
+        st.rerun()
 
-    elif menu_choice == "📊 Değerlendirmelerim":
-        if st.session_state.user_id is None:
-            st.warning("⚠️ İstatistiklerinizi görmek için giriş yapmalısınız.")
-        else:
-            render_stats_section()
+    # Sekmeler
+    tab1, tab2, tab3 = st.tabs(["📸 Oylama Ekranı", "📊 İstatistiklerim", "ℹ️ Hakkında"])
+    
+    with tab1:
+        render_voting_section() # Mevcut fonksiyonunuzu buraya bağlıyoruz
+    
+    with tab2:
+        render_stats_section() # Mevcut fonksiyonunuzu buraya bağlıyoruz
+        
+    with tab3:
+        st.markdown("""
+        ### Proje Hakkında
+        Bu çalışma, üretken sanat eserlerinin (Generative Art) topluluk odaklı değerlemesini yapmayı amaçlar.
+        ... (Proje metniniz) ...
+        """)
+ 
 
 def render_about_section():
     st.title("Projemize Hoş Geldiniz")
@@ -116,8 +192,8 @@ def render_voting_section():
         return
 
     if 'pair' not in st.session_state or st.session_state.pair is None:
-        st.session_state.pair = random.sample(all_imgs, 2)
-
+        st.session_state.pair = get_smart_pair(all_imgs)
+    
     img_a, img_b = st.session_state.pair
 
     st.markdown("""
