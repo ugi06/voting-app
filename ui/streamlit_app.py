@@ -234,9 +234,15 @@ def main():
     # Üst bar (Kullanıcı bilgisi ve Çıkış)
     col_info, col_logout = st.columns([8, 2])
     col_info.info(f"👤 Kullanıcı: **{st.session_state.nickname}**")
+    
     if col_logout.button("Çıkış Yap", key="logout_top"):
-        st.session_state.user_id = None
-        st.session_state.nickname = None
+        # Hafızadaki tüm giriş ve aşama bilgilerini siliyoruz
+        keys_to_clear = ['user_id', 'nickname', 'temp_nick', 'login_step', 'pair']
+        for key in keys_to_clear:
+            if key in st.session_state:
+                del st.session_state[key]
+        
+        # Sayfayı en başa (tertemiz hale) döndürüyoruz
         st.rerun()
 
     # Sekmeler
