@@ -128,8 +128,32 @@ def render_login_screen():
                 gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
                 
                 # KVKK burada da zorunlu çünkü yeni veri alıyoruz
-                with st.expander("📝 KVKK Metni"):
-                    st.write("Verileriniz anonim olarak işlenecektir...")
+                with st.expander("📝 KVKK ve Aydınlatma Metnini Oku (Önemli)"):
+                    st.markdown("""
+                    ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
+                    
+                    Bu proje, üretken sanat (Generative Art) eserlerinin topluluk tercihlerine göre değerlendirilmesi amacıyla yürütülen bağımsız bir araştırma ve geliştirme çalışmasıdır. Veri Sorumlusu sıfatıyla proje ekibi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verilerinizi aşağıda açıklanan kapsamda işliyoruz.
+
+                    **1. İŞLENEN KİŞİSEL VERİLERİNİZ**
+                    Sisteme kayıt ve kullanım esnasında şu verileriniz işlenmektedir:
+                    * **Kimlik/İletişim Bilgisi:** Rumuz (Nickname). (Gerçek adınızı kullanmak zorunda değilsiniz).
+                    * **Demografik Veriler:** Yaş Aralığı ve Cinsiyet bilgileri.
+                    * **İşlem Güvenliği ve Davranış:** Sisteme giriş zamanı, oylama tercihleriniz (Seçilen A/B görseli), IP adresi (otomatik sistem logları).
+
+                    **2. VERİLERİN İŞLENME AMACI**
+                    Toplanan verileriniz şu amaçlarla işlenecektir:
+                    * Sanat eserlerinin beğeni oranlarının demografik gruplara (Yaş, Cinsiyet) göre analiz edilmesi ve raporlanması (Profilleme).
+                    * Eserlerin "Nadirliğinin" (Rarity) ve piyasa değerinin topluluk oylarıyla belirlenmesi.
+                    * Aynı kullanıcının mükerrer oy kullanmasını engellemek ve sistem güvenliğini sağlamak.
+                    
+                    **3. VERİLERİN AKTARILMASI (YURT DIŞI İZNİ)**
+                    Projenin teknik altyapısı **Google Cloud** ve veritabanı olarak **Google Sheets** üzerinde çalışmaktadır. Bu nedenle, sisteme girdiğiniz veriler, sunucuları yurt dışında bulunan Google Inc. altyapısında saklanmaktadır. **Bu metni onaylayarak, verilerinizin hizmetin sağlanabilmesi amacıyla yurt dışına aktarılmasını ve orada saklanmasını kabul etmiş sayılırsınız.**
+
+                    **4. HAKLARINIZ**
+                    KVKK’nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, verilerinizin silinmesini isteme ve aleyhinize çıkan analiz sonuçlarına itiraz etme hakkına sahipsiniz.
+                    
+                    *Bu proje ticari bir kar amacı gütmeyen, deneysel bir yazılım çalışmasıdır.*
+                    """)
                 kvkk = st.checkbox("Onaylıyorum")
                 
                 if st.form_submit_button("Bilgileri Güncelle ve Gir"):
@@ -153,8 +177,32 @@ def render_login_screen():
                 age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
                 gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
                 
-                with st.expander("📝 KVKK Metni"):
-                    st.write("Verileriniz anonim olarak işlenecektir...")
+                with st.expander("📝 KVKK ve Aydınlatma Metnini Oku (Önemli)"):
+                    st.markdown("""
+                    ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
+                    
+                    Bu proje, üretken sanat (Generative Art) eserlerinin topluluk tercihlerine göre değerlendirilmesi amacıyla yürütülen bağımsız bir araştırma ve geliştirme çalışmasıdır. Veri Sorumlusu sıfatıyla proje ekibi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verilerinizi aşağıda açıklanan kapsamda işliyoruz.
+
+                    **1. İŞLENEN KİŞİSEL VERİLERİNİZ**
+                    Sisteme kayıt ve kullanım esnasında şu verileriniz işlenmektedir:
+                    * **Kimlik/İletişim Bilgisi:** Rumuz (Nickname). (Gerçek adınızı kullanmak zorunda değilsiniz).
+                    * **Demografik Veriler:** Yaş Aralığı ve Cinsiyet bilgileri.
+                    * **İşlem Güvenliği ve Davranış:** Sisteme giriş zamanı, oylama tercihleriniz (Seçilen A/B görseli), IP adresi (otomatik sistem logları).
+
+                    **2. VERİLERİN İŞLENME AMACI**
+                    Toplanan verileriniz şu amaçlarla işlenecektir:
+                    * Sanat eserlerinin beğeni oranlarının demografik gruplara (Yaş, Cinsiyet) göre analiz edilmesi ve raporlanması (Profilleme).
+                    * Eserlerin "Nadirliğinin" (Rarity) ve piyasa değerinin topluluk oylarıyla belirlenmesi.
+                    * Aynı kullanıcının mükerrer oy kullanmasını engellemek ve sistem güvenliğini sağlamak.
+                    
+                    **3. VERİLERİN AKTARILMASI (YURT DIŞI İZNİ)**
+                    Projenin teknik altyapısı **Google Cloud** ve veritabanı olarak **Google Sheets** üzerinde çalışmaktadır. Bu nedenle, sisteme girdiğiniz veriler, sunucuları yurt dışında bulunan Google Inc. altyapısında saklanmaktadır. **Bu metni onaylayarak, verilerinizin hizmetin sağlanabilmesi amacıyla yurt dışına aktarılmasını ve orada saklanmasını kabul etmiş sayılırsınız.**
+
+                    **4. HAKLARINIZ**
+                    KVKK’nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, verilerinizin silinmesini isteme ve aleyhinize çıkan analiz sonuçlarına itiraz etme hakkına sahipsiniz.
+                    
+                    *Bu proje ticari bir kar amacı gütmeyen, deneysel bir yazılım çalışmasıdır.*
+                    """)
                 kvkk = st.checkbox("Onaylıyorum")
                 
                 if st.form_submit_button("Kaydı Tamamla"):
