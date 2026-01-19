@@ -350,5 +350,82 @@ def render_stats_section():
         for c in reversed(my_choices[-10:]):
             st.write(f"🕒 {c['timestamp'][:16]} | Sonuç: **{c['result']}**")
 
+def render_about_section():
+    st.markdown("## 🧬 Algoritmik Sanat ve Kolektif Kürasyon")
+    
+    st.write("""
+    Bu proje, sanatın değerinin "tek bir otorite" tarafından değil, **topluluğun kolektif zekası** tarafından belirlendiği deneysel bir kürasyon platformudur.
+    """)
+    
+    st.markdown("---")
+
+    # 1. Bölüm: Nasıl Çalışır (Teknoloji)
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        st.info("**🛠️ Nasıl Üretildi?**")
+    with c2:
+        st.write("""
+        Gördüğünüz her görsel, **Python** tabanlı üretken (generative) algoritmalarla; 
+        fraktal geometri, kaos teorisi ve rastgelelik parametreleri (`angle_amp`, `step`, `n_sides`) 
+        kullanılarak "sıfırdan" hesaplanmıştır. Hiçbir görsel bir diğerinin kopyası değildir.
+        """)
+
+    st.markdown("### 🏆 Nadirlik ve Değer Sistemi (Tier System)")
+    st.write("""
+    Sizin oylarınız, eserlerin kaderini belirler. Arka planda çalışan algoritma, 
+    her eserin **Kazanma Oranını (Win Rate)** hesaplar ve onları aşağıdaki sınıflara ayırır:
+    """)
+
+    # Tier Sistemini Görselleştirelim
+    # settings.py'deki kurallara atıfta bulunuyoruz
+    col_t1, col_t2, col_t3 = st.columns(3)
+    
+    with col_t1:
+        st.markdown("""
+        <div style="background-color:#FFF8E1; padding:15px; border-radius:10px; border:2px solid #FFD700; text-align:center;">
+            <h3 style="color:#B8860B; margin:0;">LEGENDARY</h3>
+            <p style="font-size:12px;">Efsanevi Sınıf</p>
+            <h2 style="margin:0;">%90+</h2>
+            <p>Kazanma Oranı</p>
+            <hr>
+            <p style="font-size:11px;">Sadece <b>1 Kopya</b> (Unique)</p>
+            <p style="font-size:11px;">Açık Artırma ile Satılır</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    with col_t2:
+        st.markdown("""
+        <div style="background-color:#F3E5F5; padding:15px; border-radius:10px; border:2px solid #9C27B0; text-align:center;">
+            <h3 style="color:#6A1B9A; margin:0;">EPIC</h3>
+            <p style="font-size:12px;">Destansı Sınıf</p>
+            <h2 style="margin:0;">%75+</h2>
+            <p>Kazanma Oranı</p>
+            <hr>
+            <p style="font-size:11px;">Maksimum <b>5 Kopya</b></p>
+            <p style="font-size:11px;">Yüksek Sabit Fiyat</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col_t3:
+        st.markdown("""
+        <div style="background-color:#E3F2FD; padding:15px; border-radius:10px; border:2px solid #2196F3; text-align:center;">
+            <h3 style="color:#0D47A1; margin:0;">RARE</h3>
+            <p style="font-size:12px;">Nadir Sınıf</p>
+            <h2 style="margin:0;">%50+</h2>
+            <p>Kazanma Oranı</p>
+            <hr>
+            <p style="font-size:11px;">Maksimum <b>20 Kopya</b></p>
+            <p style="font-size:11px;">Standart Pazar Fiyatı</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("### 🔥 Burn (Yakım) Mekanizması")
+    st.warning("""
+    **Draft (Taslak) Sınıfı:** Yeterli beğeniyi alamayan (%25 altı) eserler sistemden **kalıcı olarak silinir (Burned).** Bu sayede koleksiyonun kalitesi sürekli artar ve sadece en iyiler hayatta kalır.
+    """)
+    
+    st.markdown("---")
+    st.caption("© 2026 Generative Art Voting Project | Developed with Python & Streamlit")
+
 if __name__ == "__main__":
     main()
