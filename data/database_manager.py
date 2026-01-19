@@ -34,6 +34,46 @@ class DataManager:
             st.error(f"Bağlantı Hatası: {e}")
             st.stop()
 
+    def get_user_info(self, nickname):
+        """
+        Kullanıcının bilgilerini çeker.
+        Dönüş: None (Kullanıcı yoksa) veya Sözlük (varsa)
+        {'user_id': 5, 'age_range': '25-34', 'gender': 'Erkek', ...}
+        """
+        try:
+            worksheet = self.sheet.worksheet("users")
+            all_records = worksheet.get_all_records() # Başlık satırına göre okur
+            
+            for row in all_records:
+                # String karşılaştırması (büyük/küçük harf duyarsız)
+                if str(row.get('nickname')).strip().lower() == nickname.strip().lower():
+                    return row
+            return None
+        except Exception as e:
+            # Hata durumunda veya sayfa yoksa None dön
+            return None
+
+    def update_user_profile(self, nickname, age_range, gender):
+        """Eski kullanıcının eksik bilgilerini günceller."""
+        try:
+            worksheet = self.sheet.worksheet("users")
+            # Hücreyi bulmak için find kullanımı (API maliyetli olabilir ama güvenlidir)
+            cell = worksheet.find(nickname)
+            if cell:
+                # Satır numarasını al
+                row_num = cell.row
+                # Sütun sırasına göre güncelleme (1:nick, 2:id, 3:age, 4:gender) varsayımıyla:
+                # Ancak get_all_records kullandığımız için sütun isimlerini bilmek daha iyi.
+                # Basitlik adına sütun indekslerini sabit varsayıyorum:
+                # A: Nickname, B: ID, C: Age, D: Gender
+                worksheet.update_cell(row_num, 3, age_range) # Age Sütunu
+                worksheet.update_cell(row_num, 4, gender)    # Gender Sütunu
+                return True
+            return False
+        except Exception as e:
+            st.error(f"Güncelleme hatası: {e}")
+            return False
+
     def get_users(self):
         try:
             worksheet = self.sheet.worksheet("users")

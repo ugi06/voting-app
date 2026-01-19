@@ -83,43 +83,87 @@ def get_smart_pair(all_imgs):
 
 def render_login_screen():
     c1, c2, c3 = st.columns([1, 2, 1])
-    with c2: # Ortadaki kolon
+    with c2:
         st.title("Sanat Kürasyon Projesi")
-        st.markdown("Lütfen başlamak için bilgilerinizi giriniz.")
         
-        with st.form("login_form"):
-            nick = st.text_input("Rumuz / Takma Ad")
-            age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
-            gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
+        # Adım 1: Sadece Rumuz Girişi
+        if 'login_step' not in st.session_state:
+            st.session_state.login_step = 'check_nick'
             
-            st.markdown("---")
-            with st.expander("📝 KVKK ve Aydınlatma Metnini Oku"):
-                st.write("""
-                **AYDINLATMA METNİ**
-                Bu proje kapsamında paylaştığınız yaş, cinsiyet ve görsel tercih verileri, 
-                sanat eserlerinin topluluk beğenisini ölçmek ve bilimsel analiz/fiyatlandırma 
-                çalışmaları yapmak amacıyla anonim olarak işlenecektir. 
-                Verileriniz 3. şahıslarla paylaşılmaz.
-                """)
-            
-            kvkk = st.checkbox("Aydınlatma metnini okudum, verilerimin işlenmesini kabul ediyorum.")
-            
-            submit = st.form_submit_button("Projeye Giriş Yap 🚀")
-            
-            if submit:
-                if not nick:
-                    st.warning("Lütfen bir rumuz giriniz.")
-                elif not kvkk:
-                    st.warning("Devam etmek için KVKK onayını vermelisiniz.")
-                else:
-                    # Kayıt işlemi
-                    new_uid = db.register_user(nick, age, gender)
-                    if new_uid:
-                        st.session_state.user_id = new_uid
-                        st.session_state.nickname = nick
-                        st.success("Giriş Başarılı!")
-                        time.sleep(1)
+        if st.session_state.login_step == 'check_nick':
+            with st.form("nick_form"):
+                nick_input = st.text_input("Rumuzunuzu giriniz:")
+                check_btn = st.form_submit_button("Devam Et")
+                
+                if check_btn and nick_input:
+                    user_info = db.get_user_info(nick_input)
+                    
+                    if user_info:
+                        # Kullanıcı var, bilgileri tam mı?
+                        # (Not: Google Sheets'ten boş hücre bazen boş string '' gelir)
+                        if user_info.get('age_range') and user_info.get('gender'):
+                            # HER ŞEY TAMAM -> DİREKT GİRİŞ
+                            st.session_state.user_id = user_info['user_id']
+                            st.session_state.nickname = user_info['nickname']
+                            st.success(f"Tekrar hoşgeldin, {user_info['nickname']}!")
+                            time.sleep(1)
+                            st.rerun()
+                        else:
+                            # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA
+                            st.session_state.temp_nick = user_info['nickname']
+                            st.session_state.login_step = 'update_profile'
+                            st.rerun()
+                    else:
+                        # KULLANICI YOK -> YENİ KAYIT EKRANINA
+                        st.session_state.temp_nick = nick_input
+                        st.session_state.login_step = 'register_new'
                         st.rerun()
+
+        # Adım 2: Eski Kullanıcı Profil Tamamlama (Update)
+        elif st.session_state.login_step == 'update_profile':
+            st.warning(f"Hoşgeldin {st.session_state.temp_nick}, proje güncellendiği için eksik bilgileri tamamlamalıyız.")
+            with st.form("update_form"):
+                age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
+                gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
+                
+                # KVKK burada da zorunlu çünkü yeni veri alıyoruz
+                with st.expander("📝 KVKK Metni"):
+                    st.write("Verileriniz anonim olarak işlenecektir...")
+                kvkk = st.checkbox("Onaylıyorum")
+                
+                if st.form_submit_button("Bilgileri Güncelle ve Gir"):
+                    if kvkk:
+                        db.update_user_profile(st.session_state.temp_nick, age, gender)
+                        # ID'yi tekrar çekmemiz lazım veya önceki sorgudan saklamalıydık.
+                        # Basitlik için tekrar sorgu yapıp alabiliriz:
+                        u_info = db.get_user_info(st.session_state.temp_nick)
+                        st.session_state.user_id = u_info['user_id']
+                        st.session_state.nickname = u_info['nickname']
+                        st.rerun()
+                    else:
+                        st.warning("KVKK onayı gereklidir.")
+
+        # Adım 3: Yeni Kayıt (Register)
+        elif st.session_state.login_step == 'register_new':
+            st.info(f"Hoşgeldin {st.session_state.temp_nick}, seni ilk kez görüyoruz. Kaydını oluşturalım.")
+            with st.form("register_form"):
+                # Rumuz zaten girilmişti, tekrar sormaya gerek yok ama teyit için gösterilebilir
+                st.write(f"Rumuz: **{st.session_state.temp_nick}**")
+                age = st.selectbox("Yaş Aralığı", ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
+                gender = st.selectbox("Cinsiyet", ["Kadın", "Erkek", "Belirtmek İstemiyorum"])
+                
+                with st.expander("📝 KVKK Metni"):
+                    st.write("Verileriniz anonim olarak işlenecektir...")
+                kvkk = st.checkbox("Onaylıyorum")
+                
+                if st.form_submit_button("Kaydı Tamamla"):
+                    if kvkk:
+                        new_uid = db.register_user(st.session_state.temp_nick, age, gender)
+                        st.session_state.user_id = new_uid
+                        st.session_state.nickname = st.session_state.temp_nick
+                        st.rerun()
+                    else:
+                        st.warning("KVKK onayı gereklidir.")
 
 def main():
     # CSS'i yükle
