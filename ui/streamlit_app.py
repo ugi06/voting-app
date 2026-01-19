@@ -2,9 +2,9 @@ import os
 import sys
 import streamlit as st
 import random
-import time
+import time as t
 from PIL import Image
-from datetime import datetime, time
+from datetime import datetime
 from collections import Counter
 
 # --- DIZIN AYARLARI ---
@@ -107,7 +107,7 @@ def render_login_screen():
                             st.session_state.user_id = user_info['user_id']
                             st.session_state.nickname = user_info['nickname']
                             st.success(f"Tekrar hoşgeldin, {user_info['nickname']}!")
-                            time.sleep(1)
+                            t.time.sleep(1)
                             st.rerun()
                         else:
                             # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA
@@ -356,7 +356,7 @@ def render_about_section():
     st.markdown("## 🧬 Algoritmik Sanat ve Kolektif Kürasyon")
     
     st.write("""
-    Bu proje, sanatın değerinin "tek bir otorite" tarafından değil, **topluluğun kolektif zekası** tarafından belirlendiği deneysel bir kürasyon platformudur.
+    Bu proje, sanatın değerinin  **topluluğun kolektif zekası** tarafından belirlendiği deneysel bir kürasyon platformudur.
     """)
     
     st.markdown("---")
@@ -389,9 +389,6 @@ def render_about_section():
             <p style="font-size:12px;">Efsanevi Sınıf</p>
             <h2 style="margin:0;">%90+</h2>
             <p>Kazanma Oranı</p>
-            <hr>
-            <p style="font-size:11px;">Sadece <b>1 Kopya</b> (Unique)</p>
-            <p style="font-size:11px;">Açık Artırma ile Satılır</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -402,9 +399,6 @@ def render_about_section():
             <p style="font-size:12px;">Destansı Sınıf</p>
             <h2 style="margin:0;">%75+</h2>
             <p>Kazanma Oranı</p>
-            <hr>
-            <p style="font-size:11px;">Maksimum <b>5 Kopya</b></p>
-            <p style="font-size:11px;">Yüksek Sabit Fiyat</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -415,16 +409,8 @@ def render_about_section():
             <p style="font-size:12px;">Nadir Sınıf</p>
             <h2 style="margin:0;">%50+</h2>
             <p>Kazanma Oranı</p>
-            <hr>
-            <p style="font-size:11px;">Maksimum <b>20 Kopya</b></p>
-            <p style="font-size:11px;">Standart Pazar Fiyatı</p>
         </div>
         """, unsafe_allow_html=True)
-
-    st.markdown("### 🔥 Burn (Yakım) Mekanizması")
-    st.warning("""
-    **Draft (Taslak) Sınıfı:** Yeterli beğeniyi alamayan (%25 altı) eserler sistemden **kalıcı olarak silinir (Burned).** Bu sayede koleksiyonun kalitesi sürekli artar ve sadece en iyiler hayatta kalır.
-    """)
     
     st.markdown("---")
     st.caption("© 2026 Generative Art Voting Project | Developed with Python & Streamlit")
