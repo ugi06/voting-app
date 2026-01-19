@@ -81,7 +81,6 @@ def get_smart_pair(all_imgs):
         
     return random.sample(pool, 2)
 
-
 def render_login_screen():
     # Sayfayı ortalamak için kolon yapısı
     c1, c2, c3 = st.columns([1, 2, 1])
@@ -90,7 +89,6 @@ def render_login_screen():
         st.title("Sanat Kürasyon Projesi")
         
         # --- ADIM 1: Hangi Aşamadayız? ---
-        # Eğer henüz bir aşama yoksa, varsayılan olarak 'check_nick' (Rumuz Kontrol) olsun.
         if 'login_step' not in st.session_state:
             st.session_state.login_step = 'check_nick'
 
@@ -108,24 +106,20 @@ def render_login_screen():
                     
                     if user_info:
                         # Kullanıcı bulundu. Bilgileri tam mı?
-                        # (Hem yaş hem cinsiyet dolu olmalı)
                         if user_info.get('age_range') and user_info.get('gender'):
                             # HER ŞEY TAMAM -> DİREKT GİRİŞ
                             st.session_state.user_id = user_info['user_id']
                             st.session_state.nickname = user_info['nickname']
                             st.success(f"Tekrar hoşgeldin, {user_info['nickname']}!")
-                            t.sleep(1) # 'time' yerine 't' kullanıyoruz
-                            try:
-                                st.rerun()
-                            except:
-                                st.experimental_rerun()
+                            t.sleep(1) 
+                            st.rerun() # <--- BURASI DÜZELTİLDİ
                         else:
-                            # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA GİT
+                            # KULLANICI VAR AMA BİLGİ EKSİK -> GÜNCELLEME EKRANINA
                             st.session_state.temp_nick = user_info['nickname']
                             st.session_state.login_step = 'update_profile'
                             st.rerun()
                     else:
-                        # KULLANICI YOK -> YENİ KAYIT EKRANINA GİT
+                        # KULLANICI YOK -> YENİ KAYIT EKRANINA
                         st.session_state.temp_nick = nick_input
                         st.session_state.login_step = 'register_new'
                         st.rerun()
@@ -183,7 +177,7 @@ def render_login_screen():
                         
                         st.success("Bilgiler güncellendi, giriş yapılıyor...")
                         t.sleep(1)
-                        st.rerun()
+                        st.rerun() # <--- BURASI DÜZELTİLDİ
                     else:
                         st.error("Lütfen KVKK metnini onaylayınız.")
 
@@ -199,7 +193,7 @@ def render_login_screen():
                 st.markdown("---")
                 with st.expander("📝 KVKK ve Aydınlatma Metni"):
                     st.markdown("""
-                    ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
+                   ### KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ HAKKINDA AYDINLATMA VE AÇIK RIZA METNİ
                     
                     Bu proje, üretken sanat (Generative Art) eserlerinin topluluk tercihlerine göre değerlendirilmesi amacıyla yürütülen bağımsız bir araştırma ve geliştirme çalışmasıdır. Veri Sorumlusu sıfatıyla proje ekibi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verilerinizi aşağıda açıklanan kapsamda işliyoruz.
 
@@ -238,10 +232,9 @@ def render_login_screen():
                             st.session_state.nickname = st.session_state.temp_nick
                             st.success("Kayıt Başarılı! Yönlendiriliyorsunuz...")
                             t.sleep(1)
-                            st.rerun()
+                            st.rerun() # <--- BURASI DÜZELTİLDİ
                     else:
                         st.error("Lütfen KVKK metnini onaylayınız.")
-                    
 
 def main():
     # CSS'i yükle
