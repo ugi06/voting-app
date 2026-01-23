@@ -232,7 +232,6 @@ def render_about_section(t):
             <h3 style="color:#B8860B; margin:0;">{t['tier_legendary']}</h3>
             <h2 style="margin:0;">%90+</h2>
             <p>{t['tier_rate_label']}</p>
-            <hr>
         </div>
         """, unsafe_allow_html=True)
         
@@ -242,7 +241,6 @@ def render_about_section(t):
             <h3 style="color:#6A1B9A; margin:0;">{t['tier_epic']}</h3>
             <h2 style="margin:0;">%75+</h2>
             <p>{t['tier_rate_label']}</p>
-            <hr>
         </div>
         """, unsafe_allow_html=True)
 
@@ -252,7 +250,6 @@ def render_about_section(t):
             <h3 style="color:#0D47A1; margin:0;">{t['tier_rare']}</h3>
             <h2 style="margin:0;">%50+</h2>
             <p>{t['tier_rate_label']}</p>
-            <hr>
         </div>
         """, unsafe_allow_html=True)
 
