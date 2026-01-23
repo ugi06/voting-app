@@ -22,24 +22,17 @@
     "vote_btn_b": "Bunu Seç (B) 👉",
     "vote_both_good": "✨ İkisi de Efsane ✨",
     "vote_both_bad": "💀 İkisi de Olmamış 💀",
-    "vote_stats_title": "Oylama Geçmişiniz",
-    "vote_stats_count": "Toplam Kullandığınız Oy:",
-    
     "tier_legendary": "EFSANEVİ",
     "tier_epic": "DESTANSI",
     "tier_rare": "NADİR",
-    "tier_rate_label": "Kazanma Oranı",
-    "tier_class_label": "Sınıf",
-    
+    "tier_desc_legendary": "Sadece 1 Kopya (Unique) - Açık Artırma",
+    "tier_desc_epic": "Maksimum 5 Kopya - Sabit Fiyat",
+    "tier_desc_rare": "Maksimum 20 Kopya - Pazar Fiyatı",
     "about_title": "🧬 Algoritmik Sanat ve Kolektif Kürasyon",
     "about_intro": "Bu proje, sanatın değerinin 'tek bir otorite' tarafından değil, **topluluğun kolektif zekası** tarafından belirlendiği deneysel bir kürasyon platformudur.",
-    "about_tech_title": "🛠️ Nasıl Üretildi?",
-    "about_tech_desc": "Gördüğünüz her görsel, **Python** tabanlı üretken (generative) algoritmalarla; fraktal geometri ve kaos teorisi parametreleri kullanılarak 'sıfırdan' hesaplanmıştır.",
-    "about_burn_title": "🔥 Burn (Yakım) Mekanizması",
-    "about_burn_desc": "**Draft (Taslak) Sınıfı:** Yeterli beğeniyi alamayan (%25 altı) eserler sistemden **kalıcı olarak silinir (Burned).**",
-    
-    "err_no_images": "Yeterli görsel yok.",
-    "gender_opts": ["Kadın", "Erkek", "Belirtmek İstemiyorum"]
+    "gender_opts": ["Kadın", "Erkek", "Belirtmek İstemiyorum"],
+    "about_burn_title": "🗄️ The Archive (Arşiv) Mekanizması",
+    "about_burn_desc": "**Draft (Taslak) Statüsü:** Yeterli beğeniyi alamayan (%25 altı) eserler Ana Koleksiyon şansını kaybederek **'Arşiv'** bölümüne taşınır. Bu eserler 'Genesis' koleksiyonuna giremez."
   },
   "EN": {
     "login_title": "Art Curation Project",
@@ -53,7 +46,7 @@
     "btn_login_success": "Login Successful!",
     
     "kvkk_expander": "📝 Privacy Policy & Consent (Important)",
-    "kvkk_text": "### PRIVACY POLICY AND CONSENT TEXT\n\nThis project is an independent research study. As the Data Controller, we process your personal data within the scope described below.\n\n**1. PROCESSED PERSONAL DATA**\n* **Identity:** Nickname.\n* **Demographics:** Age Range and Gender.\n* **Behavior:** Voting preferences and login timestamps.\n\n**2. PURPOSE OF PROCESSING**\nYour data will be processed to analyze art appreciation rates based on demographic groups (Profiling) and to determine the market value of the artworks.\n\n**3. DATA TRANSFER (ABROAD CONSENT)**\nSince the project infrastructure runs on Google Cloud, your data is stored on **Google servers (abroad)**. By accepting this policy, you consent to the cross-border transfer of your data.\n\n**4. YOUR RIGHTS**\nYou have the right to request the deletion of your data at any time.",
+    "kvkk_text": "### PRIVACY POLICY AND CONSENT TEXT\n\nThis project is an independent research study conducted to evaluate generative art pieces based on community preferences. As the Data Controller, we process your personal data within the scope described below.\n\n**1. PROCESSED PERSONAL DATA**\n* **Identity:** Nickname.\n* **Demographics:** Age Range and Gender.\n* **Behavior:** Voting preferences and login timestamps.\n\n**2. PURPOSE OF PROCESSING**\nYour data will be processed to analyze art appreciation rates based on demographic groups (Profiling) and to determine the market value of the artworks.\n\n**3. DATA TRANSFER (ABROAD CONSENT)**\nSince the project infrastructure runs on Google Cloud, your data is stored on **Google servers (abroad)**. By accepting this policy, you consent to the cross-border transfer of your data.\n\n**4. YOUR RIGHTS**\nYou have the right to request the deletion of your data at any time.",
     "kvkk_check": "I have read the policy. I consent to the processing of my demographic data and its storage on servers abroad.",
     "kvkk_warning": "Please accept the privacy policy to proceed.",
     
@@ -64,26 +57,16 @@
     "vote_btn_b": "Select This (B) 👉",
     "vote_both_good": "✨ Both are Legendary ✨",
     "vote_both_bad": "💀 Both are Bad 💀",
-    "vote_stats_title": "Your Voting History",
-    "vote_stats_count": "Total Votes Cast:",
-    
     "tier_legendary": "LEGENDARY",
     "tier_epic": "EPIC",
     "tier_rare": "RARE",
-    "tier_rate_label": "Win Rate",
-    "tier_class_label": "Class",
     "tier_desc_legendary": "Only 1 Copy (Unique) - Auction",
     "tier_desc_epic": "Max 5 Copies - Fixed Price",
     "tier_desc_rare": "Max 20 Copies - Market Price",
-    
     "about_title": "🧬 Algorithmic Art & Collective Curation",
     "about_intro": "This project is an experimental curation platform where the value of art is determined not by a single authority, but by the **collective intelligence of the community**.",
-    "about_tech_title": "🛠️ How is it Created?",
-    "about_tech_desc": "Each image is calculated from scratch using **Python**-based generative algorithms, utilizing fractal geometry and chaos theory parameters.",
-    "about_burn_title": "🔥 Burn Mechanism",
-    "about_burn_desc": "**Draft Class:** Artworks that fail to get enough appreciation (below 25%) are **permanently deleted (Burned)** from the system.",
-    
-    "err_no_images": "Not enough images.",
-    "gender_opts": ["Female", "Male", "Prefer not to say"]
+    "gender_opts": ["Female", "Male", "Prefer not to say"],
+    "about_burn_title": "🗄️ The Archive Mechanism",
+    "about_burn_desc": "**Draft Status:** Artworks that fail to get enough appreciation (below 25%) are moved to the **'Archives'** and lose their chance to be in the 'Genesis' Main Collection."
   }
 }
