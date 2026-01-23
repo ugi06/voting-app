@@ -8,7 +8,6 @@ from PIL import Image
 from datetime import datetime
 from collections import Counter
 
-# --- DİZİN AYARLARI ---
 current_dir = os.path.dirname(os.path.abspath(__file__)) 
 root_dir = os.path.dirname(current_dir) 
 if root_dir not in sys.path:
@@ -21,17 +20,12 @@ except ImportError as e:
     st.error(f"Modül yükleme hatası: {e}. Lütfen klasör yapısını kontrol edin.")
     st.stop()
 
-# --- SAYFA AYARLARI ---
 st.set_page_config(page_title="Art Curation", layout="wide", page_icon="🎨")
 
-# --- VERİTABANI BAĞLANTISI ---
 db = DataManager()
 
-# --- DİL PAKETİ YÜKLEME ---
 @st.cache_data
 def load_language_pack():
-    # settings.py neredeyse lang.json oradadır (config klasörü)
-    # config klasörünü bulmak için:
     config_path = os.path.join(root_dir, 'config', 'lang.json')
     try:
         with open(config_path, "r", encoding="utf-8") as f:
@@ -42,7 +36,6 @@ def load_language_pack():
 
 LANG_PACK = load_language_pack()
 
-# --- YARDIMCI FONKSİYONLAR ---
 def load_custom_css():
     st.markdown("""
         <style>
@@ -87,13 +80,11 @@ def save_and_next(img_a, img_b, result):
     st.session_state.pair = None
     st.rerun()
 
-# --- EKRANLAR (VIEWS) ---
 
 def render_login_screen():
     c1, c2, c3 = st.columns([1, 2, 1])
     
     with c2:
-        # 1. DİL SEÇİMİ
         if 'lang_code' not in st.session_state:
             st.session_state.lang_code = "TR"
             
@@ -101,17 +92,14 @@ def render_login_screen():
         current_lang = "TR" if "Türkçe" in sel_lang else "EN"
         st.session_state.lang_code = current_lang
         
-        # DİKKAT: Değişken adını 'txt' yaptık ki time modülüyle karışmasın
         txt = LANG_PACK[current_lang]
         
         st.markdown("---")
         st.title(txt["login_title"])
         
-        # LOGIN MANTIĞI
         if 'login_step' not in st.session_state:
             st.session_state.login_step = 'check_nick'
 
-        # SENARYO A: RUMUZ SOR
         if st.session_state.login_step == 'check_nick':
             st.markdown(txt["login_subtitle"])
             with st.form("nick_form"):
@@ -126,7 +114,7 @@ def render_login_screen():
                             st.session_state.user_id = user_info['user_id']
                             st.session_state.nickname = user_info['nickname']
                             st.success(f"{txt['btn_login_success']} {user_info['nickname']}")
-                            time.sleep(1) # <--- time.sleep kullandık
+                            time.sleep(1) 
                             st.rerun()
                         else:
                             # BİLGİ EKSİK
@@ -139,7 +127,6 @@ def render_login_screen():
                         st.session_state.login_step = 'register_new'
                         st.rerun()
 
-        # ORTAK FORM (UPDATE VEYA REGISTER İÇİN)
         elif st.session_state.login_step in ['update_profile', 'register_new']:
             is_register = st.session_state.login_step == 'register_new'
             btn_text = txt["btn_register"] if is_register else txt["btn_update"]
@@ -170,7 +157,7 @@ def render_login_screen():
                             st.session_state.nickname = st.session_state.temp_nick
                             st.success(txt["btn_login_success"])
                             
-                            time.sleep(1) # <--- time.sleep kullandık
+                            time.sleep(1)
                             st.rerun()
                     else:
                         st.error(txt["kvkk_warning"])
@@ -204,11 +191,45 @@ def render_voting_section(txt):
         if st.button(txt["vote_both_bad"], use_container_width=True):
             save_and_next(img_a, img_b, "Both Bad")
 
-def render_stats_section(t):
-    st.header(t["tab_stats"])
-    # Basit bir istatistik (Daha sonra detaylandırılabilir)
-    st.info(f"{t['vote_stats_title']}")
-    # Buraya veritabanından veri çekilip grafik eklenebilir.
+def render_stats_section(txt):
+    st.header(txt["tab_stats"])
+    
+    user_id = st.session_state.user_id
+    vote_count = db.get_user_vote_count(user_id)
+    
+    if vote_count < 50:
+        rank = "👁️ Observer (Gözlemci)"
+        next_rank = 50
+        progress = vote_count / 50
+        msg = "Daha yolun başındasın. Oy vermeye devam et!"
+    elif vote_count < 200:
+        rank = "🧐 Critic (Eleştirmen)"
+        next_rank = 200
+        progress = (vote_count - 50) / 150
+        msg = "Gözlerin keskinleşiyor. Topluluk sana güveniyor."
+    else:
+        rank = "🔮 Visionary (Vizyoner)"
+        next_rank = 1000 # Sembolik hedef
+        progress = 1.0
+        msg = "Sen bu topluluğun yapı taşlarından birisin!"
+
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.metric(label=txt["vote_stats_count"], value=vote_count)
+    
+    with col2:
+        st.metric(label="Mevcut Rütbe / Rank", value=rank)
+
+    st.markdown("---")
+    
+    if vote_count < 200:
+        st.write(f"Sonraki seviyeye: **{next_rank - vote_count}** oy kaldı")
+        st.progress(progress)
+    else:
+        st.success("Maksimum seviyeye ulaştınız! 🚀")
+        
+    st.info(f"💡 **Not:** {msg}")
 
 def render_about_section(txt):
     st.markdown(f"## {txt['about_title']}")
@@ -222,9 +243,6 @@ def render_about_section(txt):
         st.write(txt['about_tech_desc'])
 
     st.markdown(f"### 🏆 {txt['tier_class_label']}")
-    
-    # KARTLAR (HTML + JSON VERİSİ)
-    # Düzeltme: Her div içine 'color: #333333;' eklendi.
     
     col_t1, col_t2, col_t3 = st.columns(3)
     
@@ -263,24 +281,20 @@ def render_about_section(txt):
 
     st.markdown(f"### {txt['about_burn_title']}")
     st.warning(txt['about_burn_desc'])
-# --- ANA FONKSİYON ---
+
 def main():
     load_custom_css()
 
-    # Session Kontrolü
     if "user_id" not in st.session_state:
         st.session_state.user_id = None
 
-    # LOGIN KONTROLÜ
     if st.session_state.user_id is None:
         render_login_screen()
         return
 
-    # GİRİŞ YAPILMIŞ -> DİLİ AYARLA
     lang_code = st.session_state.get('lang_code', 'TR')
     t = LANG_PACK[lang_code]
 
-    # Üst Bar
     col_info, col_logout = st.columns([8, 2])
     col_info.info(f"👤 {st.session_state.nickname}")
     
@@ -291,11 +305,10 @@ def main():
                 del st.session_state[key]
         st.rerun()
 
-    # Sekmeler
     tab1, tab2, tab3 = st.tabs([t["tab_vote"], t["tab_stats"], t["tab_about"]])
     
     with tab1:
-        render_voting_section(t) # Sözlüğü gönderiyoruz
+        render_voting_section(t)
     with tab2:
         render_stats_section(t)
     with tab3:
