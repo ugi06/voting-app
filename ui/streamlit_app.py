@@ -2,7 +2,7 @@ import os
 import sys
 import streamlit as st
 import random
-import time as t
+import time
 import json
 from PIL import Image
 from datetime import datetime
@@ -93,20 +93,19 @@ def render_login_screen():
     c1, c2, c3 = st.columns([1, 2, 1])
     
     with c2:
-        # 1. DİL SEÇİMİ (EN ÜSTTE)
+        # 1. DİL SEÇİMİ
         if 'lang_code' not in st.session_state:
             st.session_state.lang_code = "TR"
             
-        # Segmented Control tarzı dil seçimi
         sel_lang = st.radio("Language / Dil:", ["🇹🇷 Türkçe", "🇬🇧 English"], horizontal=True)
         current_lang = "TR" if "Türkçe" in sel_lang else "EN"
         st.session_state.lang_code = current_lang
         
-        # Seçili dil sözlüğünü al
-        t = LANG_PACK[current_lang]
+        # DİKKAT: Değişken adını 'txt' yaptık ki time modülüyle karışmasın
+        txt = LANG_PACK[current_lang]
         
         st.markdown("---")
-        st.title(t["login_title"])
+        st.title(txt["login_title"])
         
         # LOGIN MANTIĞI
         if 'login_step' not in st.session_state:
@@ -114,10 +113,10 @@ def render_login_screen():
 
         # SENARYO A: RUMUZ SOR
         if st.session_state.login_step == 'check_nick':
-            st.markdown(t["login_subtitle"])
+            st.markdown(txt["login_subtitle"])
             with st.form("nick_form"):
-                nick_input = st.text_input(t["lbl_nick"])
-                check_btn = st.form_submit_button(t["btn_continue"])
+                nick_input = st.text_input(txt["lbl_nick"])
+                check_btn = st.form_submit_button(txt["btn_continue"])
                 
                 if check_btn and nick_input:
                     user_info = db.get_user_info(nick_input)
@@ -126,8 +125,8 @@ def render_login_screen():
                             # TAMAMEN KAYITLI
                             st.session_state.user_id = user_info['user_id']
                             st.session_state.nickname = user_info['nickname']
-                            st.success(f"{t['btn_login_success']} {user_info['nickname']}")
-                            t.sleep(1)
+                            st.success(f"{txt['btn_login_success']} {user_info['nickname']}")
+                            time.sleep(1) # <--- time.sleep kullandık
                             st.rerun()
                         else:
                             # BİLGİ EKSİK
@@ -143,19 +142,18 @@ def render_login_screen():
         # ORTAK FORM (UPDATE VEYA REGISTER İÇİN)
         elif st.session_state.login_step in ['update_profile', 'register_new']:
             is_register = st.session_state.login_step == 'register_new'
-            btn_text = t["btn_register"] if is_register else t["btn_update"]
+            btn_text = txt["btn_register"] if is_register else txt["btn_update"]
             
             st.info(f"User: **{st.session_state.temp_nick}**")
             
             with st.form("detail_form"):
-                age = st.selectbox(t["lbl_age"], ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
-                # Cinsiyet seçenekleri de dinamik
-                gender = st.selectbox(t["lbl_gender"], t["gender_opts"])
+                age = st.selectbox(txt["lbl_age"], ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"])
+                gender = st.selectbox(txt["lbl_gender"], txt["gender_opts"])
                 
-                with st.expander(t["kvkk_expander"]):
-                    st.markdown(t["kvkk_text"])
+                with st.expander(txt["kvkk_expander"]):
+                    st.markdown(txt["kvkk_text"])
                 
-                kvkk = st.checkbox(t["kvkk_check"])
+                kvkk = st.checkbox(txt["kvkk_check"])
                 submit_btn = st.form_submit_button(btn_text)
                 
                 if submit_btn:
@@ -164,23 +162,22 @@ def render_login_screen():
                             new_uid = db.register_user(st.session_state.temp_nick, age, gender)
                         else:
                             db.update_user_profile(st.session_state.temp_nick, age, gender)
-                            # ID'yi tekrar çek
                             u_info = db.get_user_info(st.session_state.temp_nick)
                             new_uid = u_info['user_id'] if u_info else None
                             
                         if new_uid:
                             st.session_state.user_id = new_uid
                             st.session_state.nickname = st.session_state.temp_nick
-                            st.success(t["btn_login_success"])
-                            t.sleep(1)
+                            st.success(txt["btn_login_success"])
+                            
+                            time.sleep(1) # <--- time.sleep kullandık
                             st.rerun()
                     else:
-                        st.error(t["kvkk_warning"])
-
-def render_voting_section(t):
+                        st.error(txt["kvkk_warning"])
+def render_voting_section(txt):
     all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
     if len(all_imgs) < 2:
-        st.warning(t["err_no_images"])
+        st.warning(txt["err_no_images"])
         return
 
     if 'pair' not in st.session_state or st.session_state.pair is None:
@@ -191,20 +188,20 @@ def render_voting_section(t):
     col1, col2 = st.columns(2)
     with col1:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True, caption="A")
-        if st.button(t["vote_btn_a"], use_container_width=True, key="btn_a"):
+        if st.button(txt["vote_btn_a"], use_container_width=True, key="btn_a"):
              save_and_next(img_a, img_b, "A")
 
     with col2:
         st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True, caption="B")
-        if st.button(t["vote_btn_b"], use_container_width=True, key="btn_b"):
+        if st.button(txt["vote_btn_b"], use_container_width=True, key="btn_b"):
              save_and_next(img_a, img_b, "B")
 
     st.markdown("---")
     c_mid = st.container()
     with c_mid:
-        if st.button(t["vote_both_good"], use_container_width=True):
+        if st.button(txt["vote_both_good"], use_container_width=True):
             save_and_next(img_a, img_b, "Both Good")
-        if st.button(t["vote_both_bad"], use_container_width=True):
+        if st.button(txt["vote_both_bad"], use_container_width=True):
             save_and_next(img_a, img_b, "Both Bad")
 
 def render_stats_section(t):
