@@ -248,9 +248,6 @@ def render_about_section(t):
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown(f"### {t['about_burn_title']}")
-    st.warning(t['about_burn_desc'])
-
 # --- ANA FONKSİYON ---
 def main():
     load_custom_css()
