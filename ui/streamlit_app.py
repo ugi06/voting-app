@@ -224,7 +224,7 @@ def render_about_section(t):
     st.markdown(f"### 🏆 {t['tier_class_label']}")
     
     # KARTLAR (HTML + JSON VERİSİ)
-    col_t1, col_t2 = st.columns(2)
+    col_t1, col_t2, col_t3 = st.columns(3)
     
     with col_t1:
         st.markdown(f"""
@@ -245,6 +245,17 @@ def render_about_section(t):
             <p>{t['tier_rate_label']}</p>
             <hr>
             <p style="font-size:11px;">{t['tier_desc_epic']}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col_t3:
+        st.markdown(f"""
+        <div style="background-color:#E3F2FD; padding:15px; border-radius:10px; border:2px solid #2196F3; text-align:center;">
+            <h3 style="color:#0D47A1; margin:0;">{t['tier_rare']}</h3>
+            <h2 style="margin:0;">%50+</h2>
+            <p>{t['tier_rate_label']}</p>
+            <hr>
+            <p style="font-size:11px;">{t['tier_desc_rare']}</p>
         </div>
         """, unsafe_allow_html=True)
 
