@@ -198,20 +198,20 @@ def render_stats_section(txt):
     vote_count = db.get_user_vote_count(user_id)
     
     if vote_count < 50:
-        rank = "👁️ Observer (Gözlemci)"
+        rank = txt["rank_title_1"]
+        msg = txt["rank_msg_1"]
         next_rank = 50
         progress = vote_count / 50
-        msg = "Daha yolun başındasın. Oy vermeye devam et!"
     elif vote_count < 200:
-        rank = "🧐 Critic (Eleştirmen)"
+        rank = txt["rank_title_2"]
+        msg = txt["rank_msg_2"]
         next_rank = 200
         progress = (vote_count - 50) / 150
-        msg = "Gözlerin keskinleşiyor. Topluluk sana güveniyor."
     else:
-        rank = "🔮 Visionary (Vizyoner)"
-        next_rank = 1000 # Sembolik hedef
+        rank = txt["rank_title_3"]
+        msg = txt["rank_msg_3"]
+        next_rank = 1000 
         progress = 1.0
-        msg = "Sen bu topluluğun yapı taşlarından birisin!"
 
     col1, col2 = st.columns(2)
     
@@ -219,17 +219,17 @@ def render_stats_section(txt):
         st.metric(label=txt["vote_stats_count"], value=vote_count)
     
     with col2:
-        st.metric(label="Mevcut Rütbe / Rank", value=rank)
+        st.metric(label=txt["rank_label"], value=rank)
 
     st.markdown("---")
     
     if vote_count < 200:
-        st.write(f"Sonraki seviyeye: **{next_rank - vote_count}** oy kaldı")
+        st.write(f"{txt['rank_next_msg']} **{next_rank - vote_count}**")
         st.progress(progress)
     else:
-        st.success("Maksimum seviyeye ulaştınız! 🚀")
+        st.success(txt["rank_max_msg"])
         
-    st.info(f"💡 **Not:** {msg}")
+    st.info(f"💡 **Info:** {msg}")
 
 def render_about_section(txt):
     st.markdown(f"## {txt['about_title']}")

@@ -23,7 +23,6 @@
     "vote_both_good": "✨ İkisi de Efsane ✨",
     "vote_both_bad": "💀 İkisi de Olmamış 💀",
     "vote_stats_title": "Oylama Geçmişiniz",
-    "vote_stats_count": "Toplam Kullandığınız Oy:",
     
     "tier_legendary": "EFSANEVİ",
     "tier_epic": "DESTANSI",
@@ -42,7 +41,21 @@
     "about_burn_desc": "**Draft (Taslak) Statüsü:** Yeterli beğeniyi alamayan (%25 altı) eserler silinmez; ancak Ana Koleksiyon şansını kaybederek **'Arşiv'** bölümüne taşınır. Bu eserler 'Genesis' koleksiyonuna giremez.",
     
     "err_no_images": "Yeterli görsel yok.",
-    "gender_opts": ["Kadın", "Erkek", "Belirtmek İstemiyorum"]
+    "gender_opts": ["Kadın", "Erkek", "Belirtmek İstemiyorum"],
+    "vote_stats_count": "Toplam Kullandığınız Oy:",
+    
+    "rank_label": "Mevcut Rütbe / Rank",
+    "rank_next_msg": "Sonraki seviyeye kalan oy:",
+    "rank_max_msg": "Maksimum seviyeye ulaştınız! 🚀",
+    
+    "rank_title_1": "👁️ Gözlemci (Observer)",
+    "rank_msg_1": "Daha yolun başındasın. Oy vermeye devam et!",
+    
+    "rank_title_2": "🧐 Eleştirmen (Critic)",
+    "rank_msg_2": "Gözlerin keskinleşiyor. Topluluk sana güveniyor.",
+    
+    "rank_title_3": "🔮 Vizyoner (Visionary)",
+    "rank_msg_3": "Sen bu topluluğun yapı taşlarından birisin!"
   },
   "EN": {
     "login_title": "Art Curation Project",
@@ -87,6 +100,18 @@
     "about_burn_desc": "**Draft Status:** Artworks that fail to get enough appreciation (below 25%) are not deleted; instead, they are moved to the **'Archives'** and lose their chance to be in the 'Genesis' Main Collection.",
     
     "err_no_images": "Not enough images.",
-    "gender_opts": ["Female", "Male", "Prefer not to say"]
+    "gender_opts": ["Female", "Male", "Prefer not to say"],
+    "rank_label": "Current Rank",
+    "rank_next_msg": "Votes needed for next level:",
+    "rank_max_msg": "You reached the maximum level! 🚀",
+    
+    "rank_title_1": "👁️ Observer",
+    "rank_msg_1": "Just getting started. Keep voting!",
+    
+    "rank_title_2": "🧐 Critic",
+    "rank_msg_2": "Your eyes are getting sharper. The community trusts you.",
+    
+    "rank_title_3": "🔮 Visionary",
+    "rank_msg_3": "You are a pillar of this community!"
   }
 }
