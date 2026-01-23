@@ -210,58 +210,59 @@ def render_stats_section(t):
     st.info(f"{t['vote_stats_title']}")
     # Buraya veritabanından veri çekilip grafik eklenebilir.
 
-def render_about_section(t):
-    st.markdown(f"## {t['about_title']}")
-    st.write(t['about_intro'])
+def render_about_section(txt):
+    st.markdown(f"## {txt['about_title']}")
+    st.write(txt['about_intro'])
     st.markdown("---")
 
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.info(f"**{t['about_tech_title']}**")
+        st.info(f"**{txt['about_tech_title']}**")
     with c2:
-        st.write(t['about_tech_desc'])
+        st.write(txt['about_tech_desc'])
 
-    st.markdown(f"### 🏆 {t['tier_class_label']}")
+    st.markdown(f"### 🏆 {txt['tier_class_label']}")
     
     # KARTLAR (HTML + JSON VERİSİ)
+    # Düzeltme: Her div içine 'color: #333333;' eklendi.
+    
     col_t1, col_t2, col_t3 = st.columns(3)
     
     with col_t1:
         st.markdown(f"""
-        <div style="background-color:#FFF8E1; padding:15px; border-radius:10px; border:2px solid #FFD700; text-align:center;">
-            <h3 style="color:#B8860B; margin:0;">{t['tier_legendary']}</h3>
-            <h2 style="margin:0;">%90+</h2>
-            <p>{t['tier_rate_label']}</p>
-            <hr>
-            <p style="font-size:11px;">{t['tier_desc_legendary']}</p>
+        <div style="background-color:#FFF8E1; color:#333333; padding:15px; border-radius:10px; border:2px solid #FFD700; text-align:center;">
+            <h3 style="color:#B8860B; margin:0;">{txt['tier_legendary']}</h3>
+            <h2 style="margin:0; color:#333333;">%90+</h2>
+            <p style="color:#333333;">{txt['tier_rate_label']}</p>
+            <hr style="border-top: 1px solid #B8860B;">
+            <p style="font-size:11px; color:#333333;">{txt['tier_desc_legendary']}</p>
         </div>
         """, unsafe_allow_html=True)
         
     with col_t2:
         st.markdown(f"""
-        <div style="background-color:#F3E5F5; padding:15px; border-radius:10px; border:2px solid #9C27B0; text-align:center;">
-            <h3 style="color:#6A1B9A; margin:0;">{t['tier_epic']}</h3>
-            <h2 style="margin:0;">%75+</h2>
-            <p>{t['tier_rate_label']}</p>
-            <hr>
-            <p style="font-size:11px;">{t['tier_desc_epic']}</p>
+        <div style="background-color:#F3E5F5; color:#333333; padding:15px; border-radius:10px; border:2px solid #9C27B0; text-align:center;">
+            <h3 style="color:#6A1B9A; margin:0;">{txt['tier_epic']}</h3>
+            <h2 style="margin:0; color:#333333;">%75+</h2>
+            <p style="color:#333333;">{txt['tier_rate_label']}</p>
+            <hr style="border-top: 1px solid #9C27B0;">
+            <p style="font-size:11px; color:#333333;">{txt['tier_desc_epic']}</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col_t3:
         st.markdown(f"""
-        <div style="background-color:#E3F2FD; padding:15px; border-radius:10px; border:2px solid #2196F3; text-align:center;">
-            <h3 style="color:#0D47A1; margin:0;">{t['tier_rare']}</h3>
-            <h2 style="margin:0;">%50+</h2>
-            <p>{t['tier_rate_label']}</p>
-            <hr>
-            <p style="font-size:11px;">{t['tier_desc_rare']}</p>
+        <div style="background-color:#E3F2FD; color:#333333; padding:15px; border-radius:10px; border:2px solid #2196F3; text-align:center;">
+            <h3 style="color:#0D47A1; margin:0;">{txt['tier_rare']}</h3>
+            <h2 style="margin:0; color:#333333;">%50+</h2>
+            <p style="color:#333333;">{txt['tier_rate_label']}</p>
+            <hr style="border-top: 1px solid #2196F3;">
+            <p style="font-size:11px; color:#333333;">{txt['tier_desc_rare']}</p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown(f"### {t['about_burn_title']}")
-    st.warning(t['about_burn_desc'])
-
+    st.markdown(f"### {txt['about_burn_title']}")
+    st.warning(txt['about_burn_desc'])
 # --- ANA FONKSİYON ---
 def main():
     load_custom_css()
