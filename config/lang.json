@@ -30,9 +30,6 @@
     "tier_rare": "NADİR",
     "tier_rate_label": "Kazanma Oranı",
     "tier_class_label": "Sınıf",
-    "tier_desc_legendary": "Sadece 1 Kopya (Unique) - Açık Artırma",
-    "tier_desc_epic": "Maksimum 5 Kopya - Sabit Fiyat",
-    "tier_desc_rare": "Maksimum 20 Kopya - Pazar Fiyatı",
     
     "about_title": "🧬 Algoritmik Sanat ve Kolektif Kürasyon",
     "about_intro": "Bu proje, sanatın değerinin 'tek bir otorite' tarafından değil, **topluluğun kolektif zekası** tarafından belirlendiği deneysel bir kürasyon platformudur.",

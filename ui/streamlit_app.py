@@ -233,7 +233,6 @@ def render_about_section(t):
             <h2 style="margin:0;">%90+</h2>
             <p>{t['tier_rate_label']}</p>
             <hr>
-            <p style="font-size:11px;">{t['tier_desc_legendary']}</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -244,7 +243,6 @@ def render_about_section(t):
             <h2 style="margin:0;">%75+</h2>
             <p>{t['tier_rate_label']}</p>
             <hr>
-            <p style="font-size:11px;">{t['tier_desc_epic']}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -255,7 +253,6 @@ def render_about_section(t):
             <h2 style="margin:0;">%50+</h2>
             <p>{t['tier_rate_label']}</p>
             <hr>
-            <p style="font-size:11px;">{t['tier_desc_rare']}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -291,7 +288,7 @@ def main():
     tab1, tab2, tab3 = st.tabs([t["tab_vote"], t["tab_stats"], t["tab_about"]])
     
     with tab1:
-        render_voting_section(t) # Sözlüğü gönderiyoruz
+        render_voting_section(t) 
     with tab2:
         render_stats_section(t)
     with tab3:
