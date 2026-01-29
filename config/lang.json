@@ -23,6 +23,7 @@
     "vote_both_good": "✨ İkisi de Efsane ✨",
     "vote_both_bad": "💀 İkisi de Olmamış 💀",
     "vote_stats_title": "Oylama Geçmişiniz",
+    "vote_stats_count": "Toplam Kullandığınız Oy:",
     
     "tier_legendary": "EFSANEVİ",
     "tier_epic": "DESTANSI",
@@ -42,7 +43,6 @@
     
     "err_no_images": "Yeterli görsel yok.",
     "gender_opts": ["Kadın", "Erkek", "Belirtmek İstemiyorum"],
-    "vote_stats_count": "Toplam Kullandığınız Oy:",
     
     "rank_label": "Mevcut Rütbe / Rank",
     "rank_next_msg": "Sonraki seviyeye kalan oy:",
@@ -50,12 +50,25 @@
     
     "rank_title_1": "👁️ Gözlemci (Observer)",
     "rank_msg_1": "Daha yolun başındasın. Oy vermeye devam et!",
-    
     "rank_title_2": "🧐 Eleştirmen (Critic)",
     "rank_msg_2": "Gözlerin keskinleşiyor. Topluluk sana güveniyor.",
-    
     "rank_title_3": "🔮 Vizyoner (Visionary)",
-    "rank_msg_3": "Sen bu topluluğun yapı taşlarından birisin!"
+    "rank_msg_3": "Sen bu topluluğun yapı taşlarından birisin!",
+
+    "stat_conformity_label": "Topluluk Uyumu",
+    "stat_analysis_label": "Analiz",
+    "stat_gallery_title": "Sanat Galerisi: Sen ve Diğerleri",
+    "stat_user_picks": "👤 Senin Seçtiklerin",
+    "stat_comm_picks": "🌍 Topluluğun Gözdeleri",
+    
+    "label_newbie": "Çaylak Eleştirmen 👶",
+    "desc_newbie": "Henüz yolun başındasın, tarzın oluşması için biraz daha oy ver!",
+    "label_popular": "Trend Avcısı 🔥",
+    "desc_popular": "Toplulukla aynı frekanstasın. Popüler olanı gözünden tanıyorsun.",
+    "label_unique": "Aykırı Ruh 🦄",
+    "desc_unique": "Sürüden ayrılan bir zevkin var. Herkesin sevdiğini değil, özel olanı buluyorsun.",
+    "label_balanced": "Dengeli Estet ⚖️",
+    "desc_balanced": "Hem popüler işleri seviyorsun hem de kendine has zevklerin var."
   },
   "EN": {
     "login_title": "Art Curation Project",
@@ -101,17 +114,31 @@
     
     "err_no_images": "Not enough images.",
     "gender_opts": ["Female", "Male", "Prefer not to say"],
+    
     "rank_label": "Current Rank",
     "rank_next_msg": "Votes needed for next level:",
     "rank_max_msg": "You reached the maximum level! 🚀",
     
     "rank_title_1": "👁️ Observer",
     "rank_msg_1": "Just getting started. Keep voting!",
-    
     "rank_title_2": "🧐 Critic",
     "rank_msg_2": "Your eyes are getting sharper. The community trusts you.",
-    
     "rank_title_3": "🔮 Visionary",
-    "rank_msg_3": "You are a pillar of this community!"
+    "rank_msg_3": "You are a pillar of this community!",
+
+    "stat_conformity_label": "Community Sync",
+    "stat_analysis_label": "Analysis",
+    "stat_gallery_title": "Art Gallery: You vs. Others",
+    "stat_user_picks": "👤 Your Picks",
+    "stat_comm_picks": "🌍 Community Favorites",
+    
+    "label_newbie": "Rookie Critic 🌱",
+    "desc_newbie": "You are just starting. Keep voting to find your style!",
+    "label_popular": "Trend Hunter 🔥",
+    "desc_popular": "You have a great sync with the community. You spot trends instantly.",
+    "label_unique": "Maverick Spirit 🦄",
+    "desc_unique": "You have a unique taste. You prefer the gems, not the crowd favorites.",
+    "label_balanced": "Balanced Aesthete ⚖️",
+    "desc_balanced": "You appreciate popular art but have your own unique preferences."
   }
 }
