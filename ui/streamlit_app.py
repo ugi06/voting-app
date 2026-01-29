@@ -48,7 +48,7 @@ def main():
             about_view.render_about_section(txt)
             
         with t_stats:
-            stats_view.render_stats_section(txt, db)
+            stats_view.render_stats_section(txt, db, all_imgs)
             
         with t_vote:
             voting_view.render_voting_section(txt, all_imgs, db)

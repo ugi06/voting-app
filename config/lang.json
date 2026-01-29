@@ -69,7 +69,11 @@
     "desc_unique": "Sürüden ayrılan bir zevkin var. Herkesin sevdiğini değil, özel olanı buluyorsun.",
     "label_balanced": "Dengeli Estet ⚖️",
     "desc_balanced": "Hem popüler işleri seviyorsun hem de kendine has zevklerin var.",
-    "btn_exit": "Çıkış Yap"
+    "btn_exit": "Çıkış Yap",
+    "stat_total_pairs": "Toplam Olası Eşleşme",
+    "stat_user_unique_pairs": "Senin Gördüğün Eşleşme",
+    "stat_discovery_rate": "Koleksiyon Keşif Oranı",
+    "stat_discovery_desc": "Görsel havuzundaki tüm olası ikili kombinasyonların ne kadarını oyladığını gösterir."
   },
   "EN": {
     "login_title": "Art Curation Project",
@@ -141,6 +145,10 @@
     "desc_unique": "You have a unique taste. You prefer the gems, not the crowd favorites.",
     "label_balanced": "Balanced Aesthete ⚖️",
     "desc_balanced": "You appreciate popular art but have your own unique preferences.",
-    "btn_exit": "Logout"
+    "btn_exit": "Logout",
+    "stat_total_pairs": "Total Possible Pairs",
+    "stat_user_unique_pairs": "Unique Pairs Seen",
+    "stat_discovery_rate": "Collection Discovery Rate",
+    "stat_discovery_desc": "Shows how many of all possible binary combinations in the image pool you have voted on."
   }
 }
