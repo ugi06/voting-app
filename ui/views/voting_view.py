@@ -5,7 +5,6 @@ from ui.core.algorithm import get_smart_pair
 from config.settings import IMAGES_DIR
 
 def save_and_next(img_a, img_b, result, db):
-    """Callback: Oyu kaydeder ve sıradaki çift için state'i sıfırlar."""
     db.save_choice(
         user_id=st.session_state.user_id,
         img_a=img_a,
@@ -19,7 +18,6 @@ def render_voting_section(txt, all_imgs, db):
         st.warning(txt["err_no_images"])
         return
 
-    # Eğer bir çift seçili değilse, algoritmayı çağır
     if st.session_state.pair is None:
         st.session_state.pair = get_smart_pair(all_imgs, db)
 
@@ -49,7 +47,6 @@ def render_voting_section(txt, all_imgs, db):
 
     st.markdown("---")
     
-    # Eşitlik Butonları
     c_mid = st.container()
     with c_mid:
         st.button(

@@ -15,7 +15,6 @@ def render_about_section(txt):
     
     col_t1, col_t2, col_t3 = st.columns(3)
     
-    # Tier Kartları (HTML kullanımı olduğu için burası View katmanına aittir)
     with col_t1:
         st.markdown(f"""
         <div style="background-color:#FFF8E1; color:#333333; padding:15px; border-radius:10px; border:2px solid #FFD700; text-align:center;">

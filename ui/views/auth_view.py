@@ -2,14 +2,12 @@ import streamlit as st
 import time
 
 def render_login_screen(db, lang_pack):
-    # Dil seçimi için state kontrolü
     if 'lang_code' not in st.session_state:
         st.session_state.lang_code = "TR"
 
     c1, c2, c3 = st.columns([1, 2, 1])
     
     with c2:
-        # Dil Seçici
         sel_lang = st.radio("Language / Dil:", ["🇹🇷 Türkçe", "🇬🇧 English"], horizontal=True)
         current_lang = "TR" if "Türkçe" in sel_lang else "EN"
         st.session_state.lang_code = current_lang
@@ -19,7 +17,6 @@ def render_login_screen(db, lang_pack):
         st.markdown("---")
         st.title(txt["login_title"])
         
-        # Adım 1: Nickname Kontrol
         if st.session_state.login_step == 'check_nick':
             st.markdown(txt["login_subtitle"])
             with st.form("nick_form"):
@@ -30,24 +27,20 @@ def render_login_screen(db, lang_pack):
                     user_info = db.get_user_info(nick_input)
                     if user_info:
                         if user_info.get('age_range') and user_info.get('gender'):
-                            # Kayıtlı Kullanıcı
                             st.session_state.user_id = user_info['user_id']
                             st.session_state.nickname = user_info['nickname']
                             st.success(f"{txt['btn_login_success']} {user_info['nickname']}")
                             time.sleep(1) 
                             st.rerun()
                         else:
-                            # Bilgi Eksik
                             st.session_state.temp_nick = user_info['nickname']
                             st.session_state.login_step = 'update_profile'
                             st.rerun()
                     else:
-                        # Yeni Kullanıcı
                         st.session_state.temp_nick = nick_input
                         st.session_state.login_step = 'register_new'
                         st.rerun()
 
-        # Adım 2: Kayıt veya Güncelleme
         elif st.session_state.login_step in ['update_profile', 'register_new']:
             is_register = st.session_state.login_step == 'register_new'
             btn_text = txt["btn_register"] if is_register else txt["btn_update"]

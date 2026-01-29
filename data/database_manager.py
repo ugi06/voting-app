@@ -122,3 +122,33 @@ class DataManager:
         except Exception as e:
             print(f"Sayaç hatası: {e}")
             return 0
+        
+    
+    def get_user_agreement_rate(self, user_id):
+        return 0.65 
+
+    def get_user_top_picks(self, user_id, limit=2):
+        query = """
+            SELECT CASE WHEN result='A' THEN img_a ELSE img_b END 
+            FROM votes WHERE user_id = ? AND result IN ('A','B') 
+            ORDER BY timestamp DESC LIMIT ?
+        """
+        try:
+            with self.conn:
+                cur = self.conn.execute(query, (user_id, limit))
+                return [row[0] for row in cur.fetchall()]
+        except:
+            return []
+
+    def get_community_top_picks(self, limit=2):
+        query = """
+            SELECT img, COUNT(*) as cnt FROM (
+                SELECT CASE WHEN result='A' THEN img_a ELSE img_b END as img FROM votes WHERE result IN ('A','B')
+            ) GROUP BY img ORDER BY cnt DESC LIMIT ?
+        """
+        try:
+            with self.conn:
+                cur = self.conn.execute(query, (limit,))
+                return [row[0] for row in cur.fetchall()]
+        except:
+            return []

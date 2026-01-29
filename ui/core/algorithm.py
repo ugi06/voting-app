@@ -18,7 +18,6 @@ def get_smart_pair(all_imgs, db_manager):
     min_val = min(view_counts.values())
     pool = [img for img, cnt in view_counts.items() if cnt <= min_val + 1]
     
-    # Havuzda yeterli eleman yoksa tüm listeden seç
     if len(pool) < 2: pool = all_imgs
     
     return random.sample(pool, 2)
