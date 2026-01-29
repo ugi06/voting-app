@@ -68,7 +68,13 @@
     "label_unique": "Aykırı Ruh 🦄",
     "desc_unique": "Sürüden ayrılan bir zevkin var. Herkesin sevdiğini değil, özel olanı buluyorsun.",
     "label_balanced": "Dengeli Estet ⚖️",
-    "desc_balanced": "Hem popüler işleri seviyorsun hem de kendine has zevklerin var."
+    "desc_balanced": "Hem popüler işleri seviyorsun hem de kendine has zevklerin var.",
+    "rank_label": "Mevcut Rütbe",
+    "rank_next_msg": "Sonraki rütbeye kalan oy:",
+    "rank_max_msg": "Zirvedesin! Maksimum seviyeye ulaştın 🚀",
+    "rank_title_1": "👁️ Gözlemci",
+    "rank_title_2": "🧐 Eleştirmen",
+    "rank_title_3": "🔮 Vizyoner"
   },
   "EN": {
     "login_title": "Art Curation Project",
@@ -139,6 +145,12 @@
     "label_unique": "Maverick Spirit 🦄",
     "desc_unique": "You have a unique taste. You prefer the gems, not the crowd favorites.",
     "label_balanced": "Balanced Aesthete ⚖️",
-    "desc_balanced": "You appreciate popular art but have your own unique preferences."
+    "desc_balanced": "You appreciate popular art but have your own unique preferences.",
+    "rank_label": "Current Rank",
+    "rank_next_msg": "Votes needed for next level:",
+    "rank_max_msg": "You reached the max level! 🚀",
+    "rank_title_1": "👁️ Observer",
+    "rank_title_2": "🧐 Critic",
+    "rank_title_3": "🔮 Visionary"
   }
 }
