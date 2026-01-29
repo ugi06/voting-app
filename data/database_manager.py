@@ -1,117 +1,196 @@
 import streamlit as st
-import pandas as pd
-from streamlit_gsheets import GSheetsConnection
+import gspread
+from google.oauth2.service_account import Credentials
+from datetime import datetime
 from collections import Counter
 
 class DataManager:
     def __init__(self):
-        # Bağlantı nesnesini oluşturuyoruz
-        # Not: secrets.toml dosyasında bağlantı ayarlarının yapılı olduğunu varsayıyoruz
-        # Eğer yapılı değilse ve public bir sheet kullanıyorsan url'yi aşağıda verebiliriz.
-        try:
-            self.conn = st.connection("gsheets", type=GSheetsConnection)
-        except Exception as e:
-            st.error(f"Google Sheets bağlantısı kurulamadı: {e}")
-            self.conn = None
-
-    def _get_all_votes(self):
-        """Google Sheets'ten tüm oylama verilerini çeker ve DataFrame döner."""
-        if not self.conn:
-            return pd.DataFrame()
+        # Yetkilendirme Kapsamları
+        scopes = [
+            "https://www.googleapis.com/auth/spreadsheets",
+            "https://www.googleapis.com/auth/drive"
+        ]
         
         try:
-            # ttl=0 veriyoruz ki her çağırdığımızda cache kullanmadan güncel veriyi çeksin
-            # worksheet="Sheet1" kısmını kendi sayfa adınla değiştirebilirsin
-            df = self.conn.read(worksheet="Sheet1", ttl=0)
-            return df
+            # secrets.toml dosyasından bilgileri al
+            credentials_info = st.secrets["connections"]["gsheets"]
+
+            creds = Credentials.from_service_account_info(
+                credentials_info,
+                scopes=scopes
+            )
+            
+            self.client = gspread.authorize(creds)
+            
+            # Spreadsheet URL'sini al ve aç
+            sheet_url = credentials_info["spreadsheet"]
+            self.sheet = self.client.open_by_url(sheet_url)
+            
         except Exception as e:
-            st.error(f"Veri okunurken hata: {e}")
-            return pd.DataFrame()
+            st.error(f"Google Sheets Bağlantı Hatası: {e}")
+            st.stop()
 
-    def _process_winners(self, df):
-        """
-        Verilen DataFrame içindeki oyları analiz eder ve kazanan resimlerin listesini döner.
-        Mantık:
-        - A -> img_a listeye eklenir
-        - B -> img_b listeye eklenir
-        - Both Good -> Hem img_a hem img_b eklenir
-        - Both Bad -> Kimse eklenmez
-        """
-        winners = []
-        # DataFrame üzerinde satır satır geziyoruz
-        for index, row in df.iterrows():
-            # Sütun isimlerinin senin tablonla birebir aynı olduğundan emin ol
-            try:
-                res = str(row.get('result', '')).strip() # result sütunu
-                img_a = row.get('img_a')
-                img_b = row.get('img_b')
-                
-                # Küçük/Büyük harf duyarlılığını kaldırmak için lower() kullanabiliriz
-                # Ancak verilerin "A", "Both Good" gibi geldiğini varsayıyorum.
-                
-                if res == 'A':
-                    winners.append(img_a)
-                elif res == 'B':
-                    winners.append(img_b)
-                elif res in ['Both Good', 'both_good', 'both good']: # Varyasyonları kapsayalım
-                    winners.append(img_a)
-                    winners.append(img_b)
-                # 'Both Bad' durumunda pass geçiyoruz (hiçbir şey yapma)
-                
-            except Exception as e:
-                continue # Hatalı satırı atla
-                
-        return winners
+    # --- YARDIMCI METOD (Tekrar eden kodları önlemek için) ---
+    def _fetch_all_votes(self):
+        """Choices sayfasındaki tüm verileri çeker."""
+        try:
+            worksheet = self.sheet.worksheet("choices")
+            return worksheet.get_all_records()
+        except Exception:
+            return []
 
-    # --- İSTATİSTİK FONKSİYONLARI ---
+    # --- KULLANICI İŞLEMLERİ ---
+
+    def get_user_info(self, nickname):
+        try:
+            worksheet = self.sheet.worksheet("users")
+            all_records = worksheet.get_all_records()
+            
+            for row in all_records:
+                if str(row.get('nickname', '')).strip().lower() == nickname.strip().lower():
+                    return row
+            return None
+        except Exception:
+            return None
+
+    def update_user_profile(self, nickname, age_range, gender):
+        try:
+            worksheet = self.sheet.worksheet("users")
+            cell = worksheet.find(nickname)
+            if cell:
+                row_num = cell.row
+                # Sütun numaraları (3: Age, 4: Gender) sabit varsayılmıştır
+                worksheet.update_cell(row_num, 3, age_range)
+                worksheet.update_cell(row_num, 4, gender)    
+                return True
+            return False
+        except Exception as e:
+            st.error(f"Güncelleme hatası: {e}")
+            return False
+
+    def register_user(self, nickname, age_range, gender):
+        try:
+            worksheet = self.sheet.worksheet("users")
+            all_vals = worksheet.get_all_values()
+            new_id = len(all_vals) # Basit ID üretimi (Satır sayısı)
+            
+            new_row = [
+                nickname,
+                new_id,
+                age_range,
+                gender,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ]
+            
+            worksheet.append_row(new_row)
+            return new_id
+        except Exception as e:
+            st.error(f"Kullanıcı kayıt hatası: {e}")
+            return None
+
+    # --- OYLAMA VE İSTATİSTİK İŞLEMLERİ (GSPREAD UYUMLU) ---
+
+    def get_choices(self):
+        """Oylama geçmişini getirir (Algorithm.py kullanıyor olabilir)"""
+        return self._fetch_all_votes()
+
+    def save_choice(self, user_id, img_a, img_b, result):
+        try:
+            worksheet = self.sheet.worksheet("choices")
+            new_row = [
+                int(user_id),
+                img_a,
+                img_b,
+                result,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            ]
+            worksheet.append_row(new_row)
+        except Exception as e:
+            st.error(f"Seçim kaydedilemedi: {e}")
 
     def get_user_vote_count(self, user_id):
-        df = self._get_all_votes()
-        if df.empty: return 0
-        # user_id sütununda filtreleme yap
-        return len(df[df['user_id'] == user_id])
+        try:
+            all_votes = self._fetch_all_votes()
+            # user_id string/int karışıklığını önlemek için str() kullanıyoruz
+            count = sum(1 for vote in all_votes if str(vote.get('user_id')) == str(user_id))
+            return count
+        except Exception as e:
+            print(f"Sayaç hatası: {e}")
+            return 0
 
     def get_user_top_picks(self, user_id, limit=2):
-        """Kullanıcının favorilerini getirir (Both Good dahil)"""
-        df = self._get_all_votes()
-        if df.empty: return []
-
-        # Sadece bu kullanıcının oylarını filtrele
-        user_df = df[df['user_id'] == user_id]
-        
-        # Kazananları hesapla
-        user_winners = self._process_winners(user_df)
-        
-        # En çok tekrar edenleri bul
-        return [img for img, count in Counter(user_winners).most_common(limit)]
+        """Kullanıcının en çok tercih ettiği resimleri hesaplar (SQL YOK, Python VAR)"""
+        try:
+            all_votes = self._fetch_all_votes()
+            winners = []
+            
+            for row in all_votes:
+                # Sadece bu kullanıcıya ait oyları al
+                if str(row.get('user_id')) != str(user_id):
+                    continue
+                
+                res = str(row.get('result', '')).strip() # result A, B, Both Good...
+                
+                # Seçim Mantığı
+                if res == 'A':
+                    winners.append(row.get('img_a'))
+                elif res == 'B':
+                    winners.append(row.get('img_b'))
+                elif res in ['Both Good', 'both_good', 'İkisi de İyi']:
+                    winners.append(row.get('img_a'))
+                    winners.append(row.get('img_b'))
+                # 'Both Bad' ise listeye ekleme yapmıyoruz
+            
+            # Counter ile en çok tekrar edenleri bul
+            # Örnek Çıktı: ['resim1.png', 'resim5.jpg']
+            return [img for img, count in Counter(winners).most_common(limit)]
+            
+        except Exception as e:
+            print(f"User Picks Hatası: {e}")
+            return []
 
     def get_community_top_picks(self, limit=2):
-        """Topluluğun favorilerini getirir (Both Good dahil)"""
-        df = self._get_all_votes()
-        if df.empty: return []
-
-        # Tüm veriyi işle
-        community_winners = self._process_winners(df)
-        
-        # En çok tekrar edenleri bul
-        return [img for img, count in Counter(community_winners).most_common(limit)]
+        """Topluluğun en çok tercih ettiği resimleri hesaplar"""
+        try:
+            all_votes = self._fetch_all_votes()
+            winners = []
+            
+            for row in all_votes:
+                # Kullanıcı filtresi yok, herkesin oyu geçerli
+                res = str(row.get('result', '')).strip()
+                
+                if res == 'A':
+                    winners.append(row.get('img_a'))
+                elif res == 'B':
+                    winners.append(row.get('img_b'))
+                elif res in ['Both Good', 'both_good', 'İkisi de İyi']:
+                    winners.append(row.get('img_a'))
+                    winners.append(row.get('img_b'))
+            
+            return [img for img, count in Counter(winners).most_common(limit)]
+            
+        except Exception as e:
+            print(f"Community Picks Hatası: {e}")
+            return []
 
     def get_user_agreement_rate(self, user_id):
         """
-        (Opsiyonel) Uyum oranı hesaplama
-        Basit bir mantık: Kullanıcının favorileri, toplumun favorileriyle ne kadar kesişiyor?
+        Kullanıcının ne kadar 'halkın sesi' olduğunu hesaplar.
+        (Basit mantık: Kullanıcının favorileri ile toplumun favorileri ne kadar kesişiyor?)
         """
-        user_top = set(self.get_user_top_picks(user_id, limit=10))
-        comm_top = set(self.get_community_top_picks(limit=10))
-        
-        if not user_top: return 0.5
-        
-        intersection = user_top.intersection(comm_top)
-        return len(intersection) / len(user_top) if len(user_top) > 0 else 0.5
-    
-    # --- OY KAYDETME (Mevcut kodunda varsa buraya Google Sheets yazma kodu eklenebilir) ---
-    def save_choice(self, user_id, img_a, img_b, result):
-        # Google Sheets'e veri yazmak okumaktan biraz daha farklıdır.
-        # Genelde veri önce okunur, yeni satır eklenir ve update edilir.
-        # Veya append mantığı kullanılır.
-        pass
+        try:
+            user_favs = set(self.get_user_top_picks(user_id, limit=10))
+            community_favs = set(self.get_community_top_picks(limit=10))
+            
+            if not user_favs: 
+                return 0.5 # Henüz oy yoksa nötr
+            
+            # Kesişim kümesi (Ortak favoriler)
+            common = user_favs.intersection(community_favs)
+            
+            # Oran hesapla
+            rate = len(common) / len(user_favs)
+            return rate
+        except:
+            return 0.65 # Hata durumunda varsayılan
