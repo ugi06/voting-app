@@ -32,7 +32,7 @@ def main():
         
         c1, c2 = st.columns([8, 2])
         c1.info(f"👤 {st.session_state.nickname}")
-        if c2.button("Exit / Çıkış", key="main_exit"):
+        if c2.button(txt["btn_exit"], key="main_exit"):
             for k in ['user_id', 'nickname', 'temp_nick', 'login_step', 'pair']:
                 if k in st.session_state: del st.session_state[k]
             st.rerun()
