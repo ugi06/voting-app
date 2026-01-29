@@ -8,6 +8,11 @@ from PIL import Image
 from datetime import datetime
 from collections import Counter
 
+@st.cache_data(show_spinner=False)
+def load_image_cached(image_path):
+    # Resmi diskten bir kere okur, sonra hafızadan getirir
+    return Image.open(image_path)
+
 current_dir = os.path.dirname(os.path.abspath(__file__)) 
 root_dir = os.path.dirname(current_dir) 
 if root_dir not in sys.path:
@@ -173,7 +178,7 @@ def render_voting_section(txt, all_imgs):
     col1, col2 = st.columns(2)
     
     with col1:
-        st.image(os.path.join(IMAGES_DIR, img_a), use_container_width=True, caption="A")
+        st.image(load_image_cached(os.path.join(IMAGES_DIR, img_a)), use_container_width=True, caption="A")
         st.button(
             txt["vote_btn_a"], 
             use_container_width=True, 
@@ -183,7 +188,7 @@ def render_voting_section(txt, all_imgs):
         )
 
     with col2:
-        st.image(os.path.join(IMAGES_DIR, img_b), use_container_width=True, caption="B")
+        st.image(load_image_cached(os.path.join(IMAGES_DIR, img_a)), use_container_width=True, caption="B")
         st.button(
             txt["vote_btn_b"], 
             use_container_width=True, 
