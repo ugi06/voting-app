@@ -54,7 +54,6 @@ def load_custom_css():
         </style>
     """, unsafe_allow_html=True)
 
-@st.cache_data(ttl=30)
 def get_smart_pair(all_imgs):
     choices = db.get_choices()
     view_counts = {img: 0 for img in all_imgs}
@@ -78,7 +77,6 @@ def save_and_next(img_a, img_b, result):
         result=result
     )
     st.session_state.pair = None
-    st.rerun()
 
 
 def render_login_screen():
@@ -161,8 +159,8 @@ def render_login_screen():
                             st.rerun()
                     else:
                         st.error(txt["kvkk_warning"])
-def render_voting_section(txt):
-    all_imgs = sorted([f for f in os.listdir(IMAGES_DIR) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))])
+
+def render_voting_section(txt, all_imgs):
     if len(all_imgs) < 2:
         st.warning(txt["err_no_images"])
         return
@@ -173,23 +171,46 @@ def render_voting_section(txt):
     img_a, img_b = st.session_state.pair
 
     col1, col2 = st.columns(2)
+    
     with col1:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_a)), use_container_width=True, caption="A")
-        if st.button(txt["vote_btn_a"], use_container_width=True, key="btn_a"):
-             save_and_next(img_a, img_b, "A")
+        st.image(os.path.join(IMAGES_DIR, img_a), use_container_width=True, caption="A")
+        st.button(
+            txt["vote_btn_a"], 
+            use_container_width=True, 
+            key="btn_a",
+            on_click=save_and_next, 
+            args=(img_a, img_b, "A")
+        )
 
     with col2:
-        st.image(Image.open(os.path.join(IMAGES_DIR, img_b)), use_container_width=True, caption="B")
-        if st.button(txt["vote_btn_b"], use_container_width=True, key="btn_b"):
-             save_and_next(img_a, img_b, "B")
+        st.image(os.path.join(IMAGES_DIR, img_b), use_container_width=True, caption="B")
+        st.button(
+            txt["vote_btn_b"], 
+            use_container_width=True, 
+            key="btn_b",
+            on_click=save_and_next,
+            args=(img_a, img_b, "B")
+        )
 
     st.markdown("---")
+    
     c_mid = st.container()
     with c_mid:
-        if st.button(txt["vote_both_good"], use_container_width=True):
-            save_and_next(img_a, img_b, "Both Good")
-        if st.button(txt["vote_both_bad"], use_container_width=True):
-            save_and_next(img_a, img_b, "Both Bad")
+        st.button(
+            txt["vote_both_good"], 
+            use_container_width=True,
+            key="btn_both_good",
+            on_click=save_and_next,
+            args=(img_a, img_b, "Both Good")
+        )
+        
+        st.button(
+            txt["vote_both_bad"], 
+            use_container_width=True,
+            key="btn_both_bad",
+            on_click=save_and_next,
+            args=(img_a, img_b, "Both Bad")
+        )
 
 def render_stats_section(txt):
     st.header(txt["tab_stats"])
