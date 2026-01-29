@@ -188,7 +188,7 @@ def render_voting_section(txt, all_imgs):
         )
 
     with col2:
-        st.image(load_image_cached(os.path.join(IMAGES_DIR, img_a)), use_container_width=True, caption="B")
+        st.image(load_image_cached(os.path.join(IMAGES_DIR, img_b)), use_container_width=True, caption="B")
         st.button(
             txt["vote_btn_b"], 
             use_container_width=True, 
