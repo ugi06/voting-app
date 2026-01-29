@@ -304,39 +304,59 @@ def render_about_section(txt):
     st.warning(txt['about_burn_desc'])
 
 def main():
-    load_custom_css()
+    try:
+        # 1. Önce CSS ve Session kontrollerini yapalım
+        load_custom_css()
 
-    if "user_id" not in st.session_state:
-        st.session_state.user_id = None
+        if "user_id" not in st.session_state:
+            st.session_state.user_id = None
 
-    if st.session_state.user_id is None:
-        render_login_screen()
-        return
+        if st.session_state.user_id is None:
+            render_login_screen()
+            return
 
-    lang_code = st.session_state.get('lang_code', 'TR')
-    t = LANG_PACK[lang_code]
+        lang_code = st.session_state.get('lang_code', 'TR')
+        t = LANG_PACK[lang_code]
 
-    col_info, col_logout = st.columns([8, 2])
-    col_info.info(f"👤 {st.session_state.nickname}")
-    
-    if col_logout.button("Exit / Çıkış", key="logout_top"):
-        keys_to_clear = ['user_id', 'nickname', 'temp_nick', 'login_step', 'pair']
-        for key in keys_to_clear:
-            if key in st.session_state:
-                del st.session_state[key]
-        st.rerun()
-
-    all_imgs = [f for f in os.listdir(IMAGES_DIR) if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
-
-    tab1, tab2, tab3 = st.tabs([t["tab_vote"], t["tab_stats"], t["tab_about"]])
-    
-    with tab1:
-        render_voting_section(t, all_imgs)
+        col_info, col_logout = st.columns([8, 2])
+        col_info.info(f"👤 {st.session_state.nickname}")
         
-    with tab2:
-        render_stats_section(t)
-    with tab3:
-        render_about_section(t)
+        if col_logout.button("Exit / Çıkış", key="logout_top"):
+            keys_to_clear = ['user_id', 'nickname', 'temp_nick', 'login_step', 'pair']
+            for key in keys_to_clear:
+                if key in st.session_state:
+                    del st.session_state[key]
+            st.rerun()
+
+        # --- KRİTİK NOKTA: Resim Listesi ---
+        # Bu satır render_voting_section çağrılmadan ÖNCE olmalı
+        # Ayrıca klasörün varlığını kontrol ediyoruz ki 500 hatası vermesin
+        if not os.path.exists(IMAGES_DIR):
+            st.error(f"HATA: Resim klasörü bulunamadı: {IMAGES_DIR}")
+            st.stop()
+            
+        all_imgs = [f for f in os.listdir(IMAGES_DIR) if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+
+        if not all_imgs:
+            st.warning("Klasörde hiç resim bulunamadı!")
+
+        # Sekmeler
+        tab1, tab2, tab3 = st.tabs([t["tab_vote"], t["tab_stats"], t["tab_about"]])
+        
+        with tab1:
+            # Listeyi parametre olarak gönderiyoruz
+            render_voting_section(t, all_imgs)
+            
+        with tab2:
+            render_stats_section(t)
+        with tab3:
+            render_about_section(t)
+
+    except Exception as e:
+        # HATA YAKALAYICI:
+        # Uygulama çökmek yerine hatayı buraya yazacak
+        st.error("Uygulama çalışırken bir hata oluştu:")
+        st.exception(e)
 
 if __name__ == "__main__":
     main()
