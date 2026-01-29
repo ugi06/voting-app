@@ -326,10 +326,13 @@ def main():
                 del st.session_state[key]
         st.rerun()
 
+    all_imgs = [f for f in os.listdir(IMAGES_DIR) if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+
     tab1, tab2, tab3 = st.tabs([t["tab_vote"], t["tab_stats"], t["tab_about"]])
     
     with tab1:
-        render_voting_section(t)
+        render_voting_section(t, all_imgs)
+        
     with tab2:
         render_stats_section(t)
     with tab3:
