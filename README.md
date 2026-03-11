@@ -1,6 +1,6 @@
-# 🎨 NFT & Visual Voting Application
+# 🎨 Visual Voting Application
 
-This application is a cloud-based web platform designed to rank a visual collection (NFTs, illustrations, or designs) through community-driven pairwise comparisons. User preferences are captured in real-time and synchronized with Google Sheets.
+This application is a cloud-based web platform designed to rank a visual collection ( illustrations, or designs) through community-driven pairwise comparisons. User preferences are captured in real-time and synchronized with Google Sheets.
 
 ## 🚀 Features
 
@@ -29,7 +29,7 @@ This application is a cloud-based web platform designed to rank a visual collect
 All rights reserved. This project and its contents are protected under intellectual property laws.
 
 # Artworks: 
-All images within the images/ directory are the sole property of the creator. They may not be copied, reproduced, minted as NFTs, or used for any commercial purposes without explicit written consent.
+All images within the images/ directory are the sole property of the creator. They may not be copied, reproduced, or used for any commercial purposes without explicit written consent.
 
 # Software:
  The source code is provided for educational and portfolio purposes. Commercial redistribution of the code is prohibited.
